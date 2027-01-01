@@ -7,7 +7,6 @@ main() {
   local repo="rhinopctec/Ralph-Castillo-Website-2027" name="ralphcastillo-web"
   local dir="${DIR:-$HOME/docker/ralphcastillo-web}" ref="${REF:-main}" port tmp new=0 key="" ip
   die() { echo "ERROR: $*" >&2; exit 1; }
-  [ -n "${GH_TOKEN:-}" ] || die "GH_TOKEN is empty. The repo is private, so a read-only GitHub token is needed."
   command -v docker >/dev/null || die "Docker is not installed on this server."
   docker info >/dev/null 2>&1 || die "Docker is not running, or this user may not use it (try with sudo -E)."
   docker compose version >/dev/null 2>&1 || die "The Docker Compose plugin is missing."
@@ -19,8 +18,9 @@ main() {
 
   echo "Downloading the website..."
   tmp="$(mktemp -d)"; trap "rm -rf '$tmp'" EXIT
-  curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$repo/tarball/$ref" -o "$tmp/site.tgz" \
-    || die "Download failed. Check that the token can read $repo."
+  local auth=(); [ -n "${GH_TOKEN:-}" ] && auth=(-H "Authorization: Bearer $GH_TOKEN")   # only needed if the repo is private
+  curl -fsSL ${auth[@]+"${auth[@]}"} "https://api.github.com/repos/$repo/tarball/$ref" -o "$tmp/site.tgz" \
+    || die "Download failed. If the repo is private again, make it public or set GH_TOKEN to a token that can read it."
   mkdir "$tmp/src"; tar -xzf "$tmp/site.tgz" -C "$tmp/src" --strip-components=1
   [ -f "$tmp/src/site/index.php" ] || die "The download is incomplete."
   chmod -R u=rwX,go=rX "$tmp/src"

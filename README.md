@@ -5,7 +5,19 @@
 - `site/`: the real website. This is what goes on the server.
 - `tools/build-previews.sh`: rebuilds the two files above after a change.
 
-## Put it online
+## Put it online with Docker
+
+Run this on the server. Run it again to update; settings, tickets and messages are kept.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rhinopctec/Ralph-Castillo-Website-2027/main/install.sh | bash
+```
+
+It uses port 8097 (put `PORT=8100` before `bash` to change it) and installs in `~/docker/ralphcastillo-web`.
+Then point the ralphcastillo.com tunnel route at it, and create the admin account with the setup key it shows.
+To go back, point the route at the old address again.
+
+## Or put it on normal web hosting
 
 Needs PHP 8.1 or newer on Apache (normal cPanel hosting), with pdo_sqlite or pdo_mysql, mbstring, openssl and curl.
 
