@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IR Command Center | Ralph Castillo</title>
+<style>
+:root{--a:#067089;--a2:#0a86a3;--bg:#f1f9fb;--bg2:#FFFFFF;--panel:#FFFFFF;--panel2:#e4f5f9;--line:#c3dbe2;--tx:#06131b;--mut:#3b5663;--crit:#C4251D;--high:#A84300;--med:#805300;--low:#147238;--info:#566479}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Public Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:radial-gradient(1200px 600px at 85% -10%,color-mix(in srgb,var(--a) 14%,transparent),transparent),var(--bg);color:var(--tx);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--a)}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+aside{background:linear-gradient(180deg,var(--bg2),var(--bg));border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;gap:12px;align-items:center;padding:6px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand .lg{width:60px;height:60px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}.brand .lg svg,.brand .lg img{width:100%;height:100%;object-fit:contain;display:block}
+.brand b{display:block;font-size:15px;letter-spacing:.2px}.brand small{color:var(--mut);font-size:11px;display:block;line-height:1.3}
+.prod{font-size:10px;text-transform:uppercase;letter-spacing:2.4px;color:var(--a);padding:0 10px 8px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:9px;color:var(--mut);cursor:pointer;font-size:13.5px}
+nav button:hover{background:var(--panel);color:var(--tx)}
+nav button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--a) 22%,transparent),transparent);color:var(--tx);box-shadow:inset 2px 0 0 var(--a)}
+nav svg{width:17px;height:17px;flex:none;opacity:.9}
+nav .cnt{margin-left:auto;font-size:11px;background:var(--panel2);border:1px solid var(--line);padding:0 7px;border-radius:99px;color:var(--mut)}
+.side-foot{margin-top:auto;font-size:11px;color:var(--mut);padding:10px;border-top:1px solid var(--line)}
+main{padding:22px 28px 60px;min-width:0}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.top h1{font-size:21px;margin:0;font-weight:700}
+.top .sub{color:var(--mut);font-size:12.5px}
+.top .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 13px;border-radius:9px;cursor:pointer;font-size:13px;display:inline-flex;gap:7px;align-items:center;white-space:nowrap}
+.btn:hover{border-color:color-mix(in srgb,var(--a) 60%,var(--line))}
+.btn.pri{background:linear-gradient(135deg,var(--a),var(--a2));border:0;color:#FFFFFF;font-weight:700}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.dng{color:#A8201A}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.g64{grid-template-columns:1.55fr 1fr}
+.card{background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 85%,var(--bg)));border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.card h3{margin:0 0 12px;font-size:11.5px;text-transform:uppercase;letter-spacing:1.6px;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:8px}
+.card h3 .r{margin-left:auto;text-transform:none;letter-spacing:0}
+.kpi .v{font-size:30px;font-weight:800;letter-spacing:-.5px}.kpi .l{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1.2px}
+.kpi .d{font-size:12px;color:var(--mut);margin-top:2px}
+.sev{display:inline-block;padding:1px 9px;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border:1px solid}
+.s-Critical{background:#C4251D1f;color:#A8201A;border-color:#C4251D60}.s-High{background:#A843001f;color:#8A3B00;border-color:#A8430060}
+.s-Medium{background:#8053001f;color:#6B4A00;border-color:#80530060}.s-Low{background:#1472381f;color:#0F5130;border-color:#14723860}.s-Info{background:#5664791f;color:#475569;border-color:#56647960}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:1px;padding:8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:hover td{background:#06131b0A}
+.mono{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:12px;word-break:break-all;color:#27434f}
+.muted{color:var(--mut)}
+.scroll{max-height:520px;overflow:auto}
+input[type=text],input[type=datetime-local],input[type=search],select,textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--a)}
+textarea{min-height:80px;resize:vertical}
+label.f{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin:0 0 4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters input,.filters select{width:auto;min-width:150px}
+.chip{border:1px solid var(--line);background:var(--bg2);padding:4px 11px;border-radius:99px;cursor:pointer;font-size:12px;color:var(--mut)}
+.chip.on{color:var(--tx);border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,transparent)}
+/* lifecycle */
+.life{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ph{position:relative;padding:12px 12px 10px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);cursor:pointer;overflow:hidden}
+.ph .n{font-size:10px;color:var(--mut);letter-spacing:1.4px;text-transform:uppercase}
+.ph .t{font-weight:600;font-size:13px;margin:2px 0 8px}
+.ph .b{height:5px;border-radius:5px;background:#06131b18;overflow:hidden}.ph .b i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--a2))}
+.ph .p{font-size:11px;color:var(--mut);margin-top:5px}
+.ph.cur{border-color:var(--a);box-shadow:0 0 0 1px var(--a),0 0 24px -6px var(--a)}
+.ph.done .t:after{content:" ✓";color:var(--low)}
+/* timeline */
+.tl{position:relative;margin-left:8px;border-left:2px solid var(--line);padding-left:18px}
+.tl .e{position:relative;padding:3px 0 12px}
+.tl .e:before{content:"";position:absolute;left:-25px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--info);box-shadow:0 0 0 3px var(--bg)}
+.tl .e.Critical:before{background:var(--crit);box-shadow:0 0 0 3px var(--bg),0 0 12px var(--crit)}.tl .e.High:before{background:var(--high)}.tl .e.Medium:before{background:var(--med)}.tl .e.Low:before{background:var(--low)}
+.tl time{font-family:Consolas,monospace;font-size:11.5px;color:var(--mut)}
+.tl .src{font-size:11px;color:var(--a);margin:0 6px}
+/* hosts */
+.host{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);cursor:pointer;margin-bottom:10px}
+.host:hover{border-color:var(--a)}
+.ring{flex:none}
+.drop{border:2px dashed color-mix(in srgb,var(--a) 45%,var(--line));border-radius:14px;padding:26px;text-align:center;color:var(--mut);background:color-mix(in srgb,var(--a) 4%,transparent);transition:.15s}
+.drop.hov{background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--tx)}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.heat div{border-radius:9px;padding:9px 10px;border:1px solid var(--line);font-size:11.5px;min-height:58px}
+.heat b{display:block;font-size:19px}
+.check{display:flex;gap:10px;padding:9px 10px;border-radius:9px;align-items:flex-start;cursor:pointer}
+.check:hover{background:#06131b0A}
+.check input{margin-top:3px;accent-color:var(--a);width:16px;height:16px;flex:none}
+.check.done span{color:var(--mut);text-decoration:line-through}
+.check small{display:block;color:var(--mut);font-size:11px;text-decoration:none}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.on{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;width:min(720px,100%);max-height:90vh;overflow:auto}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--panel2);border:1px solid var(--a);padding:10px 16px;border-radius:10px;z-index:60;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.banner{display:flex;gap:14px;align-items:center;padding:14px 18px;border-radius:14px;border:1px solid var(--line);margin-bottom:14px;background:linear-gradient(110deg,color-mix(in srgb,var(--a) 14%,var(--panel)),var(--panel) 55%)}
+.banner .cid{font-family:Consolas,monospace;color:var(--a);font-size:12.5px}
+.banner h2{margin:0;font-size:18px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.statsel{background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:2px 6px;font-size:12px;width:auto}
+/* report */
+#reportDoc{background:#fff;color:#111827;border-radius:12px;padding:clamp(22px,4vw,48px);max-width:960px;margin:0 auto;font-size:13.5px;overflow-wrap:anywhere}
+#reportDoc h1{font-size:26px;margin:0}#reportDoc h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:var(--rA);border-bottom:2px solid var(--rA);padding-bottom:5px;margin:30px 0 12px}
+#reportDoc table{font-size:12.5px;table-layout:fixed;width:100%}#reportDoc th{background:#f3f4f6;color:#374151;position:static}#reportDoc td,#reportDoc th{border-bottom:1px solid #e5e7eb;overflow-wrap:anywhere;word-break:break-word}#reportDoc .mono{word-break:break-all}
+#reportDoc .mono{color:#1f2937}#reportDoc .muted{color:#6b7280}
+#reportDoc .rhead{display:flex;align-items:center;gap:16px;padding-bottom:18px;border-bottom:4px solid var(--rA)}
+#reportDoc .rhead .lg{width:72px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}#reportDoc .rhead .lg svg,#reportDoc .rhead .lg img{width:100%;height:100%;object-fit:contain;display:block}
+#reportDoc .kv{display:grid;grid-template-columns:170px 1fr;gap:4px 14px}
+#reportDoc .box{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px}
+#reportDoc [contenteditable]{outline:1px dashed transparent}#reportDoc [contenteditable]:hover{outline-color:#cbd5e1}
+@media print{
+  body{background:#fff}aside,.top,.noprint{display:none!important}.app{display:block}main{padding:0}
+  .view{display:none!important}#v-report{display:block!important}#reportDoc{padding:0;border-radius:0;max-width:none}
+  #reportDoc h2{break-after:avoid}#reportDoc tr{break-inside:avoid}
+}
+@media(max-width:1100px){.g4,.g5{grid-template-columns:1fr 1fr}.g64,.g2,.g3{grid-template-columns:1fr}.life{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{position:relative;height:auto}}
+
+@font-face{font-family:"Public Sans";font-style:normal;font-weight:400;font-display:swap;src:url(__RPT_FONTS__redhat-text.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-style:normal;font-weight:500;font-display:swap;src:url(__RPT_FONTS__redhat-text.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-style:normal;font-weight:600;font-display:swap;src:url(__RPT_FONTS__redhat-text.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-style:normal;font-weight:700 900;font-display:swap;src:url(__RPT_FONTS__redhat-text.woff2) format("woff2")}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:500;font-display:swap;src:url(__RPT_FONTS__redhat-display.woff2) format("woff2")}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(__RPT_FONTS__redhat-display.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(__RPT_FONTS__ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+
+/* Ralph Castillo brand */
+.top h1,.banner h2,.brand b,.kpi .v,.qs .cover h2,.qs .part h3,.qs .num,.empty h2{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.top h1{font-size:24px}
+.brand .lg{width:54px;height:54px}
+.prod{color:var(--a2);font-family:"IBM Plex Mono",monospace}
+.btn.pri{color:#FFFFFF}
+.qs .cover{color:#FFFFFF}.qs .cover h2{color:#FFFFFF}.qs .cover p{color:#FFFFFF}
+nav button.on{color:var(--tx)}
+::selection{background:#067089;color:#FFFFFF}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#8fb9c5;border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="lg" id="brandLogo"></div><div><b id="brandName"></b><small id="brandTag"></small></div></div>
+  <div class="prod" id="brandProd"></div>
+  <nav id="nav"></nav>
+  <div class="side-foot"><div id="saveState">Saved locally</div><div style="margin-top:4px">Data stays in this browser. Export the case file to share or archive.</div></div>
+</aside>
+<main>
+  <div class="top">
+    <div><h1 id="viewTitle">Dashboard</h1><div class="sub" id="viewSub"></div></div>
+    <div class="sp"></div>
+    <label class="btn" title="Import triage.json from the collector">⇪ Import triage<input type="file" id="fileTriage" accept=".json" multiple hidden></label>
+    <button class="btn" onclick="exportCase()">⇩ Export case</button>
+    <button class="btn pri" onclick="go('report')">Client report</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="v-dash"></section>
+  <section class="view" id="v-hosts"></section>
+  <section class="view" id="v-findings"></section>
+  <section class="view" id="v-timeline"></section>
+  <section class="view" id="v-iocs"></section>
+  <section class="view" id="v-evidence"></section>
+  <section class="view" id="v-playbook"></section>
+  <section class="view" id="v-notes"></section>
+  <section class="view" id="v-report"></section>
+  <section class="view" id="v-case"></section>
+  <section class="view" id="v-quickstart"></section>
+  <section class="view" id="v-attack"></section>
+  <section class="view" id="v-trend"></section>
+  <section class="view" id="v-notable"></section>
+  <section class="view" id="v-summary"></section>
+</main>
+</div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*BRAND-START*/
+const BRAND = {
+  key: 'ralphcastillo',
+  name: 'Ralph Castillo',
+  tagline: 'Microsoft 365 and Systems Security',
+  product: 'IR Command Center',
+  version: '1.0.3',
+  contact: 'Ralph Castillo Incident Response',
+  email: __RPT_EMAIL__,
+  phone: __RPT_PHONE__,
+  website: __RPT_WEB__,
+  accent: '#067089',
+  accent2: '#0a86a3',
+  print: '#065f74',
+  logoBadge: '',
+  reportBadge: 'width:84px;height:84px',
+  logo: '<img alt="Ralph Castillo" src="data:image/png;base64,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">'
+};
+/*BRAND-END*/
+
+document.documentElement.style.setProperty('--a', BRAND.accent);
+document.documentElement.style.setProperty('--a2', BRAND.accent2);
+document.documentElement.style.setProperty('--rA', BRAND.print || BRAND.accent);
+document.title = BRAND.product + ' v' + BRAND.version + ' — ' + BRAND.name;
+document.getElementById('brandLogo').innerHTML = BRAND.logo;
+if(BRAND.logoBadge) document.getElementById('brandLogo').setAttribute('style', BRAND.logoBadge);
+document.getElementById('brandName').textContent = BRAND.name;
+document.getElementById('brandTag').textContent = BRAND.tagline;
+document.getElementById('brandProd').textContent = BRAND.product + ' v' + BRAND.version;
+
+/* ---------------- constants ---------------- */
+const SEV = ['Critical','High','Medium','Low','Info'];
+const SEVW = {Critical:25,High:10,Medium:4,Low:1,Info:0};
+const SEVC = {Critical:'#C4251D',High:'#A84300',Medium:'#805300',Low:'#147238',Info:'#566479'};
+const PHASES = [['prep','Preparation'],['detect','Detection & Analysis'],['contain','Containment'],['erad','Eradication'],['recover','Recovery'],['post','Post-Incident']];
+const FSTAT = ['Open','Investigating','Confirmed','False Positive','Remediated'];
+const SCORES = ['Bad','Suspicious','Unknown','Good'];
+const SCOREC = {Bad:'#C4251D',Suspicious:'#A84300',Unknown:'#5A6782',Good:'#147238'};
+const deriveScore = sev => (sev==='Critical'||sev==='High') ? 'Bad' : sev==='Medium' ? 'Suspicious' : sev==='Info' ? 'Good' : 'Unknown';
+const scoreOf = f => f.score || deriveScore(f.severity);
+function scorePill(s){ const c = SCOREC[s]||SCOREC.Unknown; return `<span style="display:inline-block;padding:1px 9px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:${c}1f;color:${c};border:1px solid ${c}66">${esc(s)}</span>`; }
+const IOCTYPES = ['IP','Domain','URL','SHA256','MD5','File path','Registry','Scheduled task','Service','Email','User account','WMI consumer','Other'];
+const TACTICS = ['Initial Access','Execution','Persistence','Privilege Escalation','Defense Evasion','Credential Access','Discovery','Lateral Movement','Command & Control','Exfiltration','Impact','Malware','Remote Access','Accounts'];
+const INCTYPES = {ransomware:'Ransomware',bec:'Business Email Compromise',malware:'Malware / Trojan',access:'Unauthorized Access',exfil:'Data Exfiltration'};
+// MITRE ATT&CK enterprise tactics in kill-chain order, and the techniques the suite can emit
+const ATT_TACTICS = ['Initial Access','Execution','Persistence','Privilege Escalation','Defense Evasion','Credential Access','Discovery','Lateral Movement','Command & Control','Exfiltration','Impact'];
+const TECH = {
+  'T1566':{n:'Phishing',t:'Initial Access'},'T1566.001':{n:'Spearphishing Attachment',t:'Initial Access'},
+  'T1078':{n:'Valid Accounts',t:'Initial Access'},'T1078.001':{n:'Default Accounts',t:'Initial Access'},'T1078.003':{n:'Local Accounts',t:'Initial Access'},
+  'T1021.001':{n:'Remote Desktop Protocol',t:'Lateral Movement'},'T1021.002':{n:'SMB/Admin Shares',t:'Lateral Movement'},'T1210':{n:'Exploit Remote Services',t:'Lateral Movement'},'T1569.002':{n:'Service Execution',t:'Lateral Movement'},
+  'T1059':{n:'Command & Scripting',t:'Execution'},'T1059.001':{n:'PowerShell',t:'Execution'},'T1204.002':{n:'Malicious File',t:'Execution'},'T1140':{n:'Deobfuscate/Decode',t:'Execution'},'T1036.005':{n:'Match Legit Name',t:'Execution'},
+  'T1547.001':{n:'Run Keys / Startup',t:'Persistence'},'T1547.004':{n:'Winlogon Helper',t:'Persistence'},'T1053.005':{n:'Scheduled Task',t:'Persistence'},'T1543.003':{n:'Windows Service',t:'Persistence'},'T1546.003':{n:'WMI Subscription',t:'Persistence'},'T1546.012':{n:'IFEO Injection',t:'Persistence'},'T1136.001':{n:'Create Account',t:'Persistence'},
+  'T1098':{n:'Account Manipulation',t:'Privilege Escalation'},
+  'T1562.001':{n:'Disable Security Tools',t:'Defense Evasion'},'T1562.004':{n:'Disable Firewall',t:'Defense Evasion'},'T1070.001':{n:'Clear Windows Logs',t:'Defense Evasion'},'T1564.003':{n:'Hidden Window',t:'Defense Evasion'},'T1218.005':{n:'Mshta',t:'Defense Evasion'},'T1218.010':{n:'Regsvr32',t:'Defense Evasion'},'T1218.011':{n:'Rundll32',t:'Defense Evasion'},'T1197':{n:'BITS Jobs',t:'Defense Evasion'},
+  'T1003.001':{n:'LSASS Memory',t:'Credential Access'},'T1110':{n:'Brute Force',t:'Credential Access'},
+  'T1105':{n:'Ingress Tool Transfer',t:'Command & Control'},'T1071':{n:'Application Layer Protocol',t:'Command & Control'},'T1071.004':{n:'DNS',t:'Command & Control'},'T1571':{n:'Non-Standard Port',t:'Command & Control'},'T1219':{n:'Remote Access Software',t:'Command & Control'},
+  'T1486':{n:'Data Encrypted for Impact',t:'Impact'},'T1490':{n:'Inhibit System Recovery',t:'Impact'},'T1565.001':{n:'Stored Data Manipulation',t:'Impact'}
+};
+
+const PB_COMMON = {
+  prep:['Open case, assign incident lead and case ID','Confirm client contacts, escalation path and out-of-band comms channel','Check cyber-insurance policy / notify carrier hotline if required','Confirm legal / regulatory notification requirements (HIPAA, state breach laws, contracts)'],
+  detect:['Capture initial report: who, what, when, how detected','Run IR Triage Collector on affected endpoint(s) and import results','Identify scope: affected hosts, users, data and time window','Determine incident severity and update case','Preserve evidence: hashes recorded, chain of custody started'],
+  contain:[],erad:[],recover:[],
+  post:['Write lessons-learned and root-cause summary','Deliver final client report and recommendations','Update detections / blocklists with confirmed IOCs','Close case and archive evidence package']
+};
+const PLAYBOOKS = {
+  ransomware:{
+    detect:['Identify ransomware strain (ransom note, extension, ID Ransomware)','Locate patient zero and initial access vector (RDP, phishing, VPN, vuln)','Check for data exfiltration before encryption (double extortion)'],
+    contain:['Isolate affected hosts from the network — keep them powered ON','Disable compromised accounts and VPN/RDP access','Block C2 IPs/domains at firewall and DNS','Protect backups: disconnect / verify immutability immediately','Suspend scheduled tasks / GPOs used for spread'],
+    erad:['Remove persistence (tasks, services, run keys, WMI)','Reset all privileged and service account passwords (krbtgt twice if AD)','Re-image affected systems from known-good media','Patch the initial access vector'],
+    recover:['Restore from clean, verified backups','Validate restored systems with a fresh triage scan','Monitor closely for 30 days for re-infection','Phased return to production with client sign-off']
+  },
+  bec:{
+    detect:['Review mailbox audit / sign-in logs for the compromised account','Look for malicious inbox rules, forwarding and OAuth app grants','Identify fraudulent emails sent and recipients','Determine if payments or sensitive data were affected'],
+    contain:['Reset password and revoke all sessions / refresh tokens','Enforce MFA and remove attacker-registered MFA methods','Delete malicious inbox / forwarding rules','Contact bank immediately to recall fraudulent wire transfers','Warn internal staff and affected external contacts'],
+    erad:['Remove malicious OAuth app consents','Purge phishing emails from all mailboxes','Block sender domains / lookalike domains'],
+    recover:['Restore mailbox settings and confirm normal mail flow','Enable conditional access / impossible-travel alerts','Security-awareness briefing for affected users']
+  },
+  malware:{
+    detect:['Collect file hashes and submit to VirusTotal / sandbox','Determine malware family and capabilities','Identify other hosts with the same IOCs'],
+    contain:['Isolate infected hosts','Block hashes in EDR/AV and C2 at firewall','Disable affected user accounts if credentials at risk'],
+    erad:['Remove malware and persistence or re-image','Full AV / EDR scan on all in-scope systems','Reset credentials used on infected hosts'],
+    recover:['Return hosts to service after clean triage scan','Monitor for recurrence']
+  },
+  access:{
+    detect:['Review authentication logs (4624/4625, VPN, cloud sign-ins)','Identify accounts used and source IPs / geolocation','Determine actions taken during unauthorized sessions'],
+    contain:['Disable / reset compromised accounts and revoke sessions','Block attacker source IPs','Restrict exposed services (RDP, VPN) behind MFA / Zero Trust'],
+    erad:['Remove attacker-created accounts and backdoors','Close the exposure (patch, firewall, MFA)'],
+    recover:['Re-enable accounts with MFA','Alerting on new admin accounts and failed-logon bursts']
+  },
+  exfil:{
+    detect:['Identify data accessed / transferred and destination','Review firewall / proxy logs for large outbound transfers','Check for cloud-sync or transfer tools (rclone, MEGA, WinSCP)'],
+    contain:['Block exfiltration destinations','Revoke access to affected data stores','Preserve logs proving what data left'],
+    erad:['Remove transfer tools and attacker access','Rotate exposed secrets / API keys'],
+    recover:['Engage legal on notification obligations','Implement DLP / egress filtering']
+  }
+};
+
+/* ---------------- state ---------------- */
+const STORE_KEY = 'ircc_' + BRAND.key + '_v1';
+let S = null;
+let ui = {view:'dash', fSev:'all', fHost:'all', fStat:'all', fText:'', tlText:'', iocText:'', hostSel:null};
+
+function blankCase(){
+  return {
+    case:{id:'IR-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-01', title:'New incident', client:'', type:'ransomware', severity:'High', status:'Open', lead:BRAND.name, opened:new Date().toISOString(), closed:'', summary:'', contacts:''},
+    hosts:[], findings:[], iocs:[], timeline:[], evidence:[], notes:[], checks:{}, phase:'detect'
+  };
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); setSaved('Saved locally · ' + new Date().toLocaleTimeString()); }
+  catch(e){ setSaved('Not saved (browser storage unavailable) — export the case file'); }
+}
+function setSaved(t){ document.getElementById('saveState').textContent = t; }
+function load(){
+  try{ const raw = localStorage.getItem(STORE_KEY); if(raw){ S = JSON.parse(raw); return true; } }catch(e){}
+  return false;
+}
+const uid = () => Math.random().toString(36).slice(2,10);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { if(!t) return ''; const d = new Date(t); return isNaN(d) ? esc(t) : d.toLocaleString([], {year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'}); };
+const sevPill = s => `<span class="sev s-${esc(s)}">${esc(s)}</span>`;
+function toast(m){ const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2400); }
+
+/* ---------------- import from collector ---------------- */
+function importTriage(obj){
+  if(!obj || !obj.host || !obj.findings){ toast('Not a triage.json file'); return false; }
+  const hname = obj.host.hostname || 'UNKNOWN';
+  const hid = uid();
+  // replace previous import of same host, carrying forward a rescan history
+  const prev = S.hosts.find(h => h.host.hostname === hname);
+  const collectedAt = (obj.case||{}).finishedUtc || new Date().toISOString();
+  let history = [];
+  if(prev){
+    history = (prev.history || []).concat([{at:prev.collected, score:(prev.risk||{}).score||0, level:(prev.risk||{}).level||'', counts:(prev.risk||{}).counts||{}, findings:S.findings.filter(f=>f.hostId===prev.hid).length}]);
+    S.findings = S.findings.filter(f => f.hostId !== prev.hid);
+    S.timeline = S.timeline.filter(t => t.hostId !== prev.hid);
+    S.hosts = S.hosts.filter(h => h !== prev);
+  }
+  S.hosts.push({hid, host:obj.host, risk:obj.risk||{}, summary:obj.summary||{}, stats:obj.stats||{}, tool:obj.tool||{}, collected:collectedAt, collectCase:obj.case||{}, containment: prev ? prev.containment : 'Online', history, allowlisted:(obj.allowlisted||obj.allowlist||[]), panels:(obj.panels||{}), iocLoaded:(obj.iocLoaded||0)});
+  (obj.findings||[]).forEach(f => { const rec = Object.assign({uid:uid(), hostId:hid, hostName:hname, status:'Open', note:''}, f); rec.score = f.score || deriveScore(f.severity); S.findings.push(rec); });
+  (obj.iocs||[]).forEach(i => { if(!S.iocs.some(x => x.type===i.type && x.value===i.value)) S.iocs.push({uid:uid(), type:i.type, value:i.value, context:i.context, host:hname, status:'New', added:new Date().toISOString()}); });
+  (obj.timeline||[]).forEach(t => S.timeline.push({uid:uid(), hostId:hid, host:hname, time:t.time, source:t.source, event:t.event, severity:t.severity||'Info'}));
+  S.evidence.push({uid:uid(), eid:'EV-' + String(S.evidence.length+1).padStart(3,'0'), desc:`Triage collection package — ${hname}`, source:hname, hash:'', collectedBy:(obj.case||{}).analyst||'', collectedAt:(obj.case||{}).finishedUtc||'', location:'IR-Evidence\\' + ((obj.case||{}).caseId||'') + '_' + hname, custody:[]});
+  addLog(`Triage results imported for ${hname}: risk ${obj.risk ? obj.risk.score : '?'} / 100, ${obj.findings.length} findings`, 'auto');
+  if(!S.case.client && obj.case && obj.case.client) S.case.client = obj.case.client;
+  // auto-check playbook item
+  check('detect', 1, true);
+  recalcSeverity();
+  return true;
+}
+function readFiles(files){
+  let n = 0, left = files.length;
+  [...files].forEach(f => {
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        const txt = String(r.result).replace(/^\uFEFF/, '');
+        const obj = JSON.parse(txt);
+        if(obj.schema === 'ircc-case/1'){ S = obj.data; n++; toast('Case file loaded'); }
+        else if(importTriage(obj)) n++;
+      }catch(e){ toast('Could not read ' + f.name); }
+      if(--left === 0){ save(); render(); if(n) toast(n + ' file(s) imported'); }
+    };
+    r.readAsText(f);
+  });
+}
+document.getElementById('fileTriage').addEventListener('change', e => { readFiles(e.target.files); e.target.value=''; });
+document.addEventListener('dragover', e => { e.preventDefault(); const d=document.querySelector('.drop'); if(d) d.classList.add('hov'); });
+document.addEventListener('dragleave', e => { const d=document.querySelector('.drop'); if(d && !e.relatedTarget) d.classList.remove('hov'); });
+document.addEventListener('drop', e => { e.preventDefault(); const d=document.querySelector('.drop'); if(d) d.classList.remove('hov'); if(e.dataTransfer.files.length) readFiles(e.dataTransfer.files); });
+
+function recalcSeverity(){
+  const live = S.findings.filter(f => f.status !== 'False Positive');
+  if(live.some(f => f.severity==='Critical')) S.case.severity = 'Critical';
+  else if(live.some(f => f.severity==='High') && S.case.severity !== 'Critical') S.case.severity = 'High';
+}
+function addLog(text, author){
+  S.notes.unshift({uid:uid(), time:new Date().toISOString(), author:author||S.case.lead, text});
+}
+
+/* ---------------- derived ---------------- */
+function counts(list){ const c={Critical:0,High:0,Medium:0,Low:0,Info:0}; list.forEach(f => c[f.severity] = (c[f.severity]||0)+1); return c; }
+function caseScore(){
+  const live = S.findings.filter(f => !['False Positive','Remediated'].includes(f.status) && scoreOf(f)!=='Good');
+  return Math.min(100, live.reduce((a,f) => a + (SEVW[f.severity]||0), 0));
+}
+function scoreCounts(){ const c={Bad:0,Suspicious:0,Unknown:0,Good:0}; S.findings.filter(f=>!['False Positive','Remediated'].includes(f.status)).forEach(f=>c[scoreOf(f)]++); return c; }
+function playbookItems(){
+  const pb = PLAYBOOKS[S.case.type] || {};
+  const out = {};
+  PHASES.forEach(([k]) => { out[k] = [...(PB_COMMON[k]||[]), ...(pb[k]||[])]; });
+  return out;
+}
+function phaseProgress(){
+  const items = playbookItems(); const r = {};
+  PHASES.forEach(([k]) => { const n = items[k].length; const d = items[k].filter((_,i) => S.checks[k+':'+i]).length; r[k] = {n, d, pct: n ? Math.round(100*d/n) : 0}; });
+  return r;
+}
+function check(phase, idx, val){
+  const key = phase + ':' + idx;
+  if(val){ if(!S.checks[key]) S.checks[key] = {at:new Date().toISOString(), by:S.case.lead}; }
+  else delete S.checks[key];
+}
+function daysOpen(){ const o = new Date(S.case.opened); const e = S.case.closed ? new Date(S.case.closed) : new Date(); return Math.max(0, Math.floor((e - o)/86400000)); }
+function allTimeline(){ return [...S.timeline].sort((a,b) => new Date(a.time) - new Date(b.time)); }
+
+/* ---------------- charts (inline SVG) ---------------- */
+function ring(score, size, stroke){
+  size = size||120; stroke = stroke||11;
+  const r = (size - stroke)/2, c = 2*Math.PI*r, d = c*score/100;
+  const col = score>=70 ? SEVC.Critical : score>=40 ? SEVC.High : score>=15 ? SEVC.Medium : SEVC.Low;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#c3dbe2" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${d} ${c}" transform="rotate(-90 ${size/2} ${size/2})" style="filter:drop-shadow(0 0 6px ${col}88)"/><text x="50%" y="${size/2+size*0.08}" text-anchor="middle" font-size="${size*0.26}" font-weight="800" fill="#06131b">${score}</text></svg>`;
+}
+function sevBars(c){
+  const max = Math.max(1, ...SEV.map(s => c[s]||0));
+  return SEV.slice(0,4).map(s => `<div style="display:grid;grid-template-columns:72px 1fr 30px;gap:10px;align-items:center;margin:7px 0"><span class="muted" style="font-size:12px">${s}</span><div style="height:9px;border-radius:6px;background:#ffffff0d;overflow:hidden"><i style="display:block;height:100%;width:${100*(c[s]||0)/max}%;background:${SEVC[s]};box-shadow:0 0 10px ${SEVC[s]}88"></i></div><b style="text-align:right">${c[s]||0}</b></div>`).join('');
+}
+function heatmap(){
+  const by = {}; S.findings.filter(f => f.status!=='False Positive').forEach(f => { const k = f.category||'Other'; by[k] = by[k] || {n:0, w:0}; by[k].n++; by[k].w = Math.max(by[k].w, 4-SEV.indexOf(f.severity)); });
+  const cats = TACTICS.filter(t => by[t]).concat(Object.keys(by).filter(k => !TACTICS.includes(k)));
+  if(!cats.length) return '<div class="empty">No findings yet — import a triage.json to populate.</div>';
+  const colFor = w => ['#566479','#147238','#805300','#A84300','#C4251D'][w] || '#566479';
+  return '<div class="heat">' + TACTICS.map(t => { const v = by[t]; const col = v ? colFor(v.w) : null;
+    return `<div style="${v ? `background:${col}22;border-color:${col}88` : 'opacity:.45'}"><b style="${v?`color:${col}`:''}">${v ? v.n : '–'}</b>${esc(t)}</div>`; }).join('') + '</div>';
+}
+
+/* ---------------- navigation ---------------- */
+const ICON = {
+  dash:'<path d="M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"/>',
+  hosts:'<path d="M4 5h16v10H4zM8 19h8M12 15v4"/>',
+  findings:'<path d="M12 3 2 21h20zM12 10v5M12 18h.01"/>',
+  timeline:'<path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>',
+  iocs:'<path d="M12 2a5 5 0 0 1 5 5v3H7V7a5 5 0 0 1 5-5zM5 10h14v11H5z"/>',
+  evidence:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
+  playbook:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  notes:'<path d="M4 4h16v12H8l-4 4z"/>',
+  report:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',
+  case:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 15H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 4.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/>',
+  quickstart:'<path d="M12 17h.01M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>',
+  attack:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+  trend:'<path d="M3 17l6-6 4 4 7-8M14 7h7v7"/>',
+  notable:'<path d="M12 2l2.4 7.4H22l-6 4.3 2.3 7.3L12 16.6 5.7 21l2.3-7.3-6-4.3h7.6z"/>',
+  summary:'<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/>'
+};
+const VIEWS = [['dash','Dashboard'],['summary','Summary'],['hosts','Hosts & Triage'],['trend','Rescan & Trend'],['notable','Notable Items'],['findings','Findings'],['attack','ATT&CK Matrix'],['timeline','Timeline'],['iocs','Indicators (IOCs)'],['evidence','Evidence & Custody'],['playbook','Response Playbook'],['notes','Activity Log'],['report','Client Report'],['case','Case Settings'],['quickstart','Quick Start']];
+function renderNav(){
+  const sc = scoreCounts();
+  const cnt = {hosts:S.hosts.length, findings:S.findings.filter(f=>!['False Positive','Remediated'].includes(f.status)).length, iocs:S.iocs.length, evidence:S.evidence.length, timeline:S.timeline.length, notable:sc.Bad+sc.Suspicious};
+  document.getElementById('nav').innerHTML = VIEWS.map(([k,l]) => `<button class="${ui.view===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}${cnt[k]!=null?`<span class="cnt">${cnt[k]}</span>`:''}</button>`).join('');
+}
+function go(v){ ui.view = v; render(); window.scrollTo(0,0); }
+
+function render(){
+  renderNav();
+  document.querySelectorAll('.view').forEach(s => s.style.display = 'none');
+  const el = document.getElementById('v-' + ui.view); el.style.display = 'block';
+  const title = (VIEWS.find(v => v[0]===ui.view)||[])[1];
+  document.getElementById('viewTitle').textContent = title;
+  document.getElementById('viewSub').textContent = `${S.case.id} · ${S.case.client || 'No client set'} · ${INCTYPES[S.case.type]||''}`;
+  ({dash:vDash, hosts:vHosts, findings:vFindings, timeline:vTimeline, iocs:vIocs, evidence:vEvidence, playbook:vPlaybook, notes:vNotes, report:vReport, case:vCase, quickstart:vQuick, attack:vAttack, trend:vTrend, notable:vNotable, summary:vSummary})[ui.view](el);
+}
+
+/* ---------------- views ---------------- */
+function caseBanner(){
+  const sc = {Open:'#0a86a3',Contained:'#805300',Eradicated:'#a78bfa',Recovered:'#147238',Closed:'#566479'}[S.case.status] || '#0a86a3';
+  return `<div class="banner"><div style="flex:1"><div class="cid">${esc(S.case.id)} · opened ${fmt(S.case.opened)}</div><h2>${esc(S.case.title)}</h2><div class="muted" style="font-size:12.5px">${esc(S.case.client||'Client not set')} · ${esc(INCTYPES[S.case.type]||'')} · Lead: ${esc(S.case.lead)}</div></div>
+  <div style="text-align:right"><div class="muted" style="font-size:11px;letter-spacing:1px;text-transform:uppercase">Severity</div>${sevPill(S.case.severity)}</div>
+  <div style="text-align:right"><div class="muted" style="font-size:11px;letter-spacing:1px;text-transform:uppercase">Status</div><select class="statsel" style="border-color:${sc};color:${sc}" onchange="S.case.status=this.value;if(this.value==='Closed')S.case.closed=new Date().toISOString();addLog('Case status changed to '+this.value);save();render()">${['Open','Contained','Eradicated','Recovered','Closed'].map(s=>`<option ${S.case.status===s?'selected':''}>${s}</option>`).join('')}</select></div></div>`;
+}
+function lifecycle(){
+  const p = phaseProgress();
+  return `<div class="life">${PHASES.map(([k,l],i) => `<div class="ph ${S.phase===k?'cur':''} ${p[k].pct===100?'done':''}" onclick="S.phase='${k}';save();go('playbook')"><div class="n">Phase ${i+1}</div><div class="t">${l}</div><div class="b"><i style="width:${p[k].pct}%"></i></div><div class="p">${p[k].d}/${p[k].n} tasks</div></div>`).join('')}</div>`;
+}
+function vDash(el){
+  const live = S.findings.filter(f => f.status!=='False Positive');
+  const c = counts(live.filter(f => f.status!=='Remediated'));
+  const score = caseScore();
+  const tl = allTimeline().slice(-9).reverse();
+  const top = [...live].filter(f=>f.status!=='Remediated').sort((a,b) => SEV.indexOf(a.severity)-SEV.indexOf(b.severity)).slice(0,6);
+  const isolated = S.hosts.filter(h => h.containment!=='Online').length;
+  const ip = S.iocs.filter(i => i.status==='Blocked').length;
+  el.innerHTML = caseBanner() + `
+  <div class="card" style="margin-bottom:14px"><h3>NIST SP 800-61 incident lifecycle<span class="r muted" style="font-size:12px">click a phase to open its checklist</span></h3>${lifecycle()}</div>
+  <div class="grid g5" style="margin-bottom:14px">
+    <div class="card kpi"><div class="l">Hosts in scope</div><div class="v">${S.hosts.length}</div><div class="d">${isolated} contained</div></div>
+    <div class="card kpi"><div class="l">Open findings</div><div class="v" style="color:${c.Critical?SEVC.Critical:'inherit'}">${c.Critical+c.High+c.Medium+c.Low}</div><div class="d">${c.Critical} critical · ${c.High} high</div></div>
+    <div class="card kpi"><div class="l">Indicators</div><div class="v">${S.iocs.length}</div><div class="d">${ip} blocked</div></div>
+    <div class="card kpi"><div class="l">Evidence items</div><div class="v">${S.evidence.length}</div><div class="d">SHA-256 tracked</div></div>
+    <div class="card kpi"><div class="l">Days open</div><div class="v">${daysOpen()}</div><div class="d">since ${new Date(S.case.opened).toLocaleDateString()}</div></div>
+  </div>
+  <div class="grid g64" style="margin-bottom:14px">
+    <div class="card"><h3>Threat activity by category (ATT&amp;CK)</h3>${heatmap()}</div>
+    <div class="card"><h3>Case risk</h3><div class="row" style="gap:18px;flex-wrap:nowrap">${ring(score,128,12)}<div style="flex:1">${sevBars(c)}</div></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Priority findings<span class="r"><button class="btn sm" onclick="go('findings')">All findings →</button></span></h3>${top.length ? `<table><tbody>${top.map(f => `<tr><td style="width:84px">${sevPill(f.severity)}</td><td><b>${esc(f.title)}</b><div class="muted" style="font-size:12px">${esc(f.hostName)} · ${esc(f.mitre||'')} · ${esc(f.status)}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No findings yet.</div>'}</div>
+    <div class="card"><h3>Latest timeline events<span class="r"><button class="btn sm" onclick="go('timeline')">Full timeline →</button></span></h3>${tl.length ? `<div class="tl">${tl.map(t => `<div class="e ${esc(t.severity)}"><time>${fmt(t.time)}</time><span class="src">${esc(t.source)}</span><div>${esc(t.event)}</div></div>`).join('')}</div>` : '<div class="empty">No events yet.</div>'}</div>
+  </div>`;
+}
+
+function vHosts(el){
+  const h = S.hosts.find(x => x.hid===ui.hostSel);
+  el.innerHTML = `<div class="grid g64"><div>
+    <div class="drop" style="margin-bottom:14px"><div style="font-size:30px">⇪</div><b>Drop triage.json files here</b><div style="font-size:12.5px;margin-top:4px">Produced by the IR Triage Collector · or <label style="color:var(--a);cursor:pointer;text-decoration:underline">browse<input type="file" accept=".json" multiple hidden onchange="readFiles(this.files)"></label></div></div>
+    ${S.hosts.length ? S.hosts.map(x => `<div class="host" style="${x.hid===ui.hostSel?'border-color:var(--a)':''}" onclick="ui.hostSel='${x.hid}';render()">${ring(x.risk.score||0,62,7)}<div style="flex:1;min-width:0"><b style="font-size:15px">${esc(x.host.hostname)}</b> ${sevPill(x.risk.level||'Info')}<div class="muted" style="font-size:12px">${esc(x.host.os||'')} · ${esc(x.host.ipAddresses||'')}</div><div class="muted" style="font-size:12px">Collected ${fmt(x.collected)} · ${S.findings.filter(f=>f.hostId===x.hid).length} findings</div></div>
+      <select class="statsel" onclick="event.stopPropagation()" onchange="setContain('${x.hid}',this.value)">${['Online','Isolated','Powered off','Re-imaged','Restored'].map(s=>`<option ${x.containment===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('') : '<div class="empty card">No hosts yet. Run the collector on an affected endpoint, then drop its triage.json here.</div>'}
+    <div class="card" style="margin-top:14px"><h3>Run the collector</h3><div class="mono" style="background:var(--bg2);padding:10px;border-radius:8px;border:1px solid var(--line)">powershell -ExecutionPolicy Bypass -File .\\Invoke-IRTriage.ps1 -CaseId "${esc(S.case.id)}" -Client "${esc(S.case.client)}" -Analyst "${esc(S.case.lead)}"</div><div class="muted" style="font-size:12px;margin-top:8px">Read-only. Self-elevates. Writes report.html, triage.json, CSV evidence, SHA-256 manifest and chain-of-custody to C:\\IR-Evidence.</div></div>
+  </div><div>${h ? hostDetail(h) : '<div class="card empty">Select a host to see its profile.</div>'}</div></div>`;
+}
+function setContain(hid, v){ const h = S.hosts.find(x=>x.hid===hid); h.containment = v; S.timeline.push({uid:uid(), hostId:hid, host:h.host.hostname, time:new Date().toISOString(), source:'Response', event:`${h.host.hostname} containment status → ${v}`, severity:'Info', manual:true}); addLog(`${h.host.hostname} marked ${v}`); if(v==='Isolated') check('contain', playbookItems().contain.findIndex(x=>/Isolate/i.test(x)), true); save(); render(); toast(h.host.hostname + ' → ' + v); }
+function hostDetail(h){
+  const kv = [['Hostname',h.host.hostname],['OS',`${h.host.os||''} (${h.host.osBuild||''})`],['Model',`${h.host.manufacturer||''} ${h.host.model||''}`],['Serial',h.host.serial],['IP',h.host.ipAddresses],['Domain',h.host.domain],['Logged-on user',h.host.loggedOnUser],['Last boot',h.host.lastBoot],['Collected by',h.collectCase.analyst],['Tool',`${h.tool.name||''} ${h.tool.version||''}`]];
+  const st = h.stats||{};
+  return `<div class="card"><h3>${esc(h.host.hostname)}<span class="r"><button class="btn sm dng" onclick="removeHost('${h.hid}')">Remove</button></span></h3>
+  <div class="row" style="flex-wrap:nowrap;gap:16px;margin-bottom:12px">${ring(h.risk.score||0,96,10)}<div style="flex:1">${sevBars(h.risk.counts||{})}</div></div>
+  <p style="margin:0 0 12px">${esc((h.summary||{}).text||'')}</p>
+  <table><tbody>${kv.map(([k,v]) => `<tr><td class="muted" style="width:130px">${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+  <div class="grid g3" style="margin-top:12px">${[['Processes',st.processes],['Connections',st.connections],['Services',st.services],['Sched. tasks',st.tasks],['Autoruns',st.autoruns],['Failed logons',st.failedLogons]].map(([k,v])=>`<div style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:8px 10px"><div class="muted" style="font-size:10.5px;text-transform:uppercase;letter-spacing:1px">${k}</div><b style="font-size:17px">${v==null?'–':v}</b></div>`).join('')}</div>
+  ${((h.summary||{}).recommendations||[]).length ? `<h3 style="margin-top:16px">Collector recommendations</h3><ol style="margin:0;padding-left:18px">${h.summary.recommendations.map(r=>`<li style="margin:4px 0">${esc(r)}</li>`).join('')}</ol>`:''}</div>`;
+}
+function removeHost(hid){ askConfirm('Remove this host and its findings/timeline from the case?', () => doRemoveHost(hid)); }
+function doRemoveHost(hid){ S.hosts = S.hosts.filter(h=>h.hid!==hid); S.findings = S.findings.filter(f=>f.hostId!==hid); S.timeline = S.timeline.filter(t=>t.hostId!==hid); ui.hostSel=null; save(); render(); }
+
+function vFindings(el){
+  let list = [...S.findings].sort((a,b) => SEV.indexOf(a.severity)-SEV.indexOf(b.severity));
+  if(ui.fSev!=='all') list = list.filter(f => f.severity===ui.fSev);
+  if(ui.fHost!=='all') list = list.filter(f => f.hostName===ui.fHost);
+  if(ui.fStat!=='all') list = list.filter(f => f.status===ui.fStat);
+  if(ui.fText){ const q = ui.fText.toLowerCase(); list = list.filter(f => (f.title+' '+f.detail+' '+f.evidence+' '+f.mitre+' '+f.category).toLowerCase().includes(q)); }
+  const c = counts(S.findings);
+  el.innerHTML = `<div class="filters">${['all',...SEV].map(s => `<span class="chip ${ui.fSev===s?'on':''}" onclick="ui.fSev='${s}';render()">${s==='all'?'All':s} ${s==='all'?S.findings.length:(c[s]||0)}</span>`).join('')}
+    <select onchange="ui.fHost=this.value;render()"><option value="all">All hosts</option>${[...new Set(S.findings.map(f=>f.hostName))].map(h=>`<option ${ui.fHost===h?'selected':''}>${esc(h)}</option>`).join('')}</select>
+    <select onchange="ui.fStat=this.value;render()"><option value="all">Any status</option>${FSTAT.map(s=>`<option ${ui.fStat===s?'selected':''}>${s}</option>`).join('')}</select>
+    <input type="search" placeholder="Search findings…" value="${esc(ui.fText)}" oninput="ui.fText=this.value;clearTimeout(window._fq);window._fq=setTimeout(()=>{render();const i=document.querySelector('#v-findings input[type=search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
+    <button class="btn" onclick="addFindingModal()">＋ Manual finding</button></div>
+  <div class="card" style="padding:4px 8px">${list.length ? `<table><thead><tr><th style="width:90px">Severity</th><th>Finding</th><th style="width:120px">Host</th><th style="width:96px">ATT&amp;CK</th><th style="width:140px">Status</th></tr></thead><tbody>${list.map(f => `<tr style="${f.status==='False Positive'?'opacity:.5':''}"><td>${sevPill(f.severity)}<div style="margin-top:5px">${scorePill(scoreOf(f))}</div><div class="mono muted" style="font-size:11px;margin-top:4px">${esc(f.id||'')}</div></td><td><b>${esc(f.title)}</b><div class="muted" style="font-size:12.5px">${esc(f.detail)}</div>${f.evidence?`<div class="mono" style="margin-top:5px;padding:5px 8px;background:var(--bg2);border:1px solid var(--line);border-radius:7px;white-space:pre-wrap;max-height:110px;overflow:auto">${esc(f.evidence)}</div>`:''}<input type="text" placeholder="Analyst note…" value="${esc(f.note||'')}" style="margin-top:6px;font-size:12px;padding:4px 8px" onchange="setF('${f.uid}','note',this.value)"></td><td>${esc(f.hostName)}<div class="muted" style="font-size:11.5px">${esc(f.category||'')}</div></td><td>${f.mitre?`<a class="mono" target="_blank" href="https://attack.mitre.org/techniques/${esc(f.mitre.replace('.','/'))}/">${esc(f.mitre)}</a>`:''}</td><td><select class="statsel" onchange="setF('${f.uid}','status',this.value)">${FSTAT.map(s=>`<option ${f.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No findings match.</div>'}</div>`;
+}
+function setF(id, k, v){ const f = S.findings.find(x=>x.uid===id); const old = f[k]; f[k] = v; if(k==='status' && old!==v){ addLog(`Finding "${f.title}" on ${f.hostName}: ${old} → ${v}`); if(v==='Confirmed' && SEV.indexOf(f.severity) < SEV.indexOf(S.case.severity)) S.case.severity = f.severity; } save(); if(k==='status') render(); }
+function addFindingModal(){
+  openModal(`<h3 style="margin-top:0">Add manual finding</h3><div class="grid g2"><div><label class="f">Title</label><input type="text" id="mf_t"></div><div><label class="f">Host</label><input type="text" id="mf_h" value="${esc((S.hosts[0]||{host:{}}).host.hostname||'')}"></div>
+  <div><label class="f">Severity</label><select id="mf_s">${SEV.map(s=>`<option>${s}</option>`).join('')}</select></div><div><label class="f">Category</label><select id="mf_c">${TACTICS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+  <div><label class="f">MITRE technique</label><input type="text" id="mf_m" placeholder="T1566.001"></div><div></div></div><label class="f" style="margin-top:10px">Detail</label><textarea id="mf_d"></textarea><label class="f" style="margin-top:10px">Evidence</label><textarea id="mf_e"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveManualFinding()">Add finding</button></div>`);
+}
+function saveManualFinding(){
+  const v = id => document.getElementById(id).value.trim(); if(!v('mf_t')) return toast('Title required');
+  S.findings.push({uid:uid(), id:'M-'+String(S.findings.filter(f=>String(f.id).startsWith('M-')).length+1).padStart(3,'0'), hostId:'manual', hostName:v('mf_h')||'—', severity:v('mf_s'), category:v('mf_c'), mitre:v('mf_m'), title:v('mf_t'), detail:v('mf_d'), evidence:v('mf_e'), status:'Confirmed', note:''});
+  addLog('Manual finding added: ' + v('mf_t')); recalcSeverity(); save(); closeModal(); render();
+}
+
+function vTimeline(el){
+  let list = allTimeline();
+  if(ui.tlText){ const q = ui.tlText.toLowerCase(); list = list.filter(t => (t.event+' '+t.source+' '+t.host).toLowerCase().includes(q)); }
+  let lastDay = '';
+  el.innerHTML = `<div class="grid g64"><div class="card"><h3>Unified incident timeline<span class="r"><input type="search" placeholder="Filter…" style="width:200px" value="${esc(ui.tlText)}" onchange="ui.tlText=this.value;render()"></span></h3>
+  ${list.length ? `<div class="tl scroll" style="max-height:none">${list.map(t => { const day = new Date(t.time).toDateString(); const hdr = day!==lastDay ? `<div style="margin:6px 0 10px -18px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--a)">${esc(day)}</div>` : ''; lastDay = day;
+    return hdr + `<div class="e ${esc(t.severity)}"><time>${new Date(t.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</time><span class="src">${esc(t.source)}</span><span class="pill">${esc(t.host||'')}</span>${t.manual?' <span class="pill" style="color:var(--a)">analyst</span>':''}<div>${esc(t.event)} ${t.manual?`<a href="#" class="muted" style="font-size:11px" onclick="delTl('${t.uid}');return false">remove</a>`:''}</div></div>`; }).join('')}</div>` : '<div class="empty">No events.</div>'}</div>
+  <div class="card" style="align-self:start"><h3>Add event</h3><label class="f">When</label><input type="datetime-local" id="tl_t" value="${new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}">
+  <label class="f" style="margin-top:10px">Host / scope</label><input type="text" id="tl_h" placeholder="e.g. FRONTDESK-01 or Microsoft 365">
+  <label class="f" style="margin-top:10px">Source</label><select id="tl_s">${['Analyst','Client report','Firewall','EDR / AV','Email','Cloud / M365','Backup','Law enforcement','Insurance','Response'].map(s=>`<option>${s}</option>`).join('')}</select>
+  <label class="f" style="margin-top:10px">Severity</label><select id="tl_v">${SEV.map(s=>`<option ${s==='Info'?'selected':''}>${s}</option>`).join('')}</select>
+  <label class="f" style="margin-top:10px">Event</label><textarea id="tl_e" placeholder="What happened?"></textarea>
+  <button class="btn pri" style="margin-top:10px;width:100%;justify-content:center" onclick="addTl()">Add to timeline</button></div></div>`;
+}
+function addTl(){ const e = document.getElementById('tl_e').value.trim(); if(!e) return toast('Describe the event'); S.timeline.push({uid:uid(), time:new Date(document.getElementById('tl_t').value).toISOString(), host:document.getElementById('tl_h').value.trim(), source:document.getElementById('tl_s').value, severity:document.getElementById('tl_v').value, event:e, manual:true}); save(); render(); toast('Event added'); }
+function delTl(id){ S.timeline = S.timeline.filter(t=>t.uid!==id); save(); render(); }
+
+function vIocs(el){
+  let list = S.iocs;
+  if(ui.iocText){ const q = ui.iocText.toLowerCase(); list = list.filter(i => (i.type+' '+i.value+' '+i.context+' '+i.host).toLowerCase().includes(q)); }
+  const byType = {}; S.iocs.forEach(i => byType[i.type] = (byType[i.type]||0)+1);
+  el.innerHTML = `<div class="grid g64"><div class="card" style="padding:12px 10px"><div class="filters" style="padding:0 6px"><input type="search" placeholder="Search indicators…" value="${esc(ui.iocText)}" onchange="ui.iocText=this.value;render()"><span class="sp" style="flex:1"></span><button class="btn" onclick="exportIocs('csv')">⇩ CSV</button><button class="btn" onclick="exportIocs('block')">⇩ Blocklist (.txt)</button><button class="btn" onclick="exportIocs('stix')">⇩ STIX 2.1</button></div>
+  ${list.length ? `<div class="scroll" style="max-height:640px"><table><thead><tr><th style="width:110px">Type</th><th>Value</th><th>Context</th><th style="width:110px">Host</th><th style="width:120px">Status</th><th style="width:60px"></th></tr></thead><tbody>${list.map(i => `<tr><td><span class="pill">${esc(i.type)}</span></td><td class="mono">${esc(i.value)}</td><td class="muted" style="font-size:12.5px">${esc(i.context)}</td><td style="font-size:12.5px">${esc(i.host)}</td><td><select class="statsel" onchange="setIoc('${i.uid}',this.value)">${['New','Investigating','Malicious','Blocked','Benign'].map(s=>`<option ${i.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td>${lookup(i)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No indicators.</div>'}</div>
+  <div><div class="card" style="margin-bottom:14px"><h3>Add indicator</h3><label class="f">Type</label><select id="io_t">${IOCTYPES.map(t=>`<option>${t}</option>`).join('')}</select><label class="f" style="margin-top:10px">Value</label><input type="text" id="io_v"><label class="f" style="margin-top:10px">Context</label><input type="text" id="io_c" placeholder="Where was it seen?"><label class="f" style="margin-top:10px">Host</label><input type="text" id="io_h"><button class="btn pri" style="margin-top:10px;width:100%;justify-content:center" onclick="addIoc()">Add indicator</button></div>
+  <div class="card"><h3>By type</h3>${Object.keys(byType).length ? Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row" style="justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)"><span>${esc(k)}</span><b>${v}</b></div>`).join('') : '<div class="muted">—</div>'}</div></div></div>`;
+}
+function lookup(i){
+  const v = encodeURIComponent(i.value);
+  if(['IP','Domain','URL','SHA256','MD5'].includes(i.type)) return `<a class="btn sm" target="_blank" rel="noopener" href="https://www.virustotal.com/gui/search/${v}" title="Look up on VirusTotal">VT</a>`;
+  return '';
+}
+function setIoc(id, v){ const i = S.iocs.find(x=>x.uid===id); i.status = v; if(v==='Blocked') addLog(`IOC blocked: ${i.type} ${i.value}`); save(); renderNav(); }
+function addIoc(){ const v = document.getElementById('io_v').value.trim(); if(!v) return toast('Value required'); S.iocs.push({uid:uid(), type:document.getElementById('io_t').value, value:v, context:document.getElementById('io_c').value, host:document.getElementById('io_h').value, status:'Malicious', added:new Date().toISOString()}); save(); render(); toast('Indicator added'); }
+function exportIocs(kind){
+  let out, name, mime='text/plain';
+  if(kind==='csv'){ out = 'type,value,context,host,status\n' + S.iocs.map(i => [i.type,i.value,i.context,i.host,i.status].map(x => '"' + String(x||'').replace(/"/g,'""') + '"').join(',')).join('\n'); name = S.case.id + '_iocs.csv'; mime='text/csv'; }
+  else if(kind==='block'){ const sel = S.iocs.filter(i => ['IP','Domain','URL','SHA256','MD5'].includes(i.type) && !['Benign'].includes(i.status)); out = `# ${BRAND.name} — ${S.case.id} blocklist — ${new Date().toISOString()}\n` + ['IP','Domain','URL','SHA256','MD5'].map(t => { const l = sel.filter(i=>i.type===t); return l.length ? `\n# ${t}\n` + l.map(i=>i.value).join('\n') : ''; }).join('') + '\n'; name = S.case.id + '_blocklist.txt'; }
+  else { const now = new Date().toISOString(); const pat = i => ({IP:`[ipv4-addr:value = '${i.value}']`, Domain:`[domain-name:value = '${i.value}']`, URL:`[url:value = '${i.value}']`, SHA256:`[file:hashes.'SHA-256' = '${i.value}']`, MD5:`[file:hashes.MD5 = '${i.value}']`})[i.type];
+    const objs = S.iocs.filter(i => pat(i) && i.status!=='Benign').map(i => ({type:'indicator', spec_version:'2.1', id:'indicator--'+rid(), created:now, modified:now, name:`${i.type} ${i.value}`, description:i.context||'', pattern:pat(i), pattern_type:'stix', valid_from:now, labels:['malicious-activity']}));
+    out = JSON.stringify({type:'bundle', id:'bundle--'+rid(), objects:objs}, null, 2); name = S.case.id + '_iocs.stix.json'; mime='application/json'; }
+  download(name, out, mime);
+}
+
+function vEvidence(el){
+  el.innerHTML = `<div class="grid g64"><div class="card" style="padding:12px 10px"><h3 style="padding:0 6px">Evidence register</h3>${S.evidence.length ? `<table><thead><tr><th style="width:74px">ID</th><th>Item</th><th style="width:150px">Collected</th><th style="width:120px">Custody</th></tr></thead><tbody>${S.evidence.map(e => `<tr><td class="mono">${esc(e.eid)}</td><td><b>${esc(e.desc)}</b><div class="muted" style="font-size:12px">Source: ${esc(e.source)} · Stored: ${esc(e.location||'—')}</div><input type="text" class="mono" placeholder="SHA-256 of evidence package" value="${esc(e.hash)}" style="margin-top:5px;font-size:11.5px;padding:4px 8px" onchange="setEv('${e.uid}','hash',this.value)">${e.custody.length ? `<div style="margin-top:6px">${e.custody.map(c=>`<div class="muted" style="font-size:11.5px">↳ ${fmt(c.time)} — ${esc(c.from)} → <b style="color:var(--tx)">${esc(c.to)}</b> (${esc(c.purpose)})</div>`).join('')}</div>`:''}</td><td style="font-size:12.5px">${fmt(e.collectedAt)}<div class="muted">${esc(e.collectedBy)}</div></td><td><button class="btn sm" onclick="transferModal('${e.uid}')">Transfer</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No evidence logged.</div>'}</div>
+  <div class="card" style="align-self:start"><h3>Log evidence item</h3><label class="f">Description</label><input type="text" id="ev_d" placeholder="e.g. Memory image FRONTDESK-01"><label class="f" style="margin-top:10px">Source</label><input type="text" id="ev_s" placeholder="Host / mailbox / device"><label class="f" style="margin-top:10px">SHA-256</label><input type="text" id="ev_h" class="mono"><label class="f" style="margin-top:10px">Storage location</label><input type="text" id="ev_l" placeholder="Encrypted USB #3, evidence locker…"><button class="btn pri" style="margin-top:10px;width:100%;justify-content:center" onclick="addEv()">Add to register</button>
+  <p class="muted" style="font-size:12px;margin-bottom:0">Each item keeps a transfer log so the chain of custody can be reproduced in the client report.</p></div></div>`;
+}
+function setEv(id,k,v){ S.evidence.find(e=>e.uid===id)[k] = v; save(); }
+function addEv(){ const d = document.getElementById('ev_d').value.trim(); if(!d) return toast('Description required'); S.evidence.push({uid:uid(), eid:'EV-'+String(S.evidence.length+1).padStart(3,'0'), desc:d, source:document.getElementById('ev_s').value, hash:document.getElementById('ev_h').value.trim(), location:document.getElementById('ev_l').value, collectedBy:S.case.lead, collectedAt:new Date().toISOString(), custody:[]}); check('detect',4,true); addLog('Evidence logged: '+d); save(); render(); }
+function transferModal(id){ const e = S.evidence.find(x=>x.uid===id); const last = e.custody.length ? e.custody[e.custody.length-1].to : e.collectedBy;
+  openModal(`<h3 style="margin-top:0">Custody transfer — ${esc(e.eid)}</h3><div class="grid g2"><div><label class="f">Released by</label><input type="text" id="ct_f" value="${esc(last)}"></div><div><label class="f">Received by</label><input type="text" id="ct_t"></div></div><label class="f" style="margin-top:10px">Purpose</label><input type="text" id="ct_p" placeholder="Forensic analysis, legal hold, return to client…"><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="doTransfer('${id}')">Record transfer</button></div>`); }
+function doTransfer(id){ const e = S.evidence.find(x=>x.uid===id); const to = document.getElementById('ct_t').value.trim(); if(!to) return toast('Receiver required'); e.custody.push({time:new Date().toISOString(), from:document.getElementById('ct_f').value, to, purpose:document.getElementById('ct_p').value}); addLog(`${e.eid} transferred to ${to}`); save(); closeModal(); render(); }
+
+function vPlaybook(el){
+  const items = playbookItems(), p = phaseProgress();
+  el.innerHTML = `<div class="card" style="margin-bottom:14px"><div class="row"><h3 style="margin:0">Playbook</h3><select style="width:auto" onchange="S.case.type=this.value;addLog('Incident type set to '+INCTYPES[this.value]);save();render()">${Object.entries(INCTYPES).map(([k,v])=>`<option value="${k}" ${S.case.type===k?'selected':''}>${v}</option>`).join('')}</select><span class="muted" style="font-size:12.5px">NIST SP 800-61 phases. Checking a task stamps who and when in the activity log.</span></div><div style="margin-top:14px">${lifecycle()}</div></div>
+  <div class="grid g2">${PHASES.map(([k,l],pi) => `<div class="card" style="${S.phase===k?'border-color:var(--a)':''}"><h3>${pi+1}. ${l}<span class="r pill">${p[k].d}/${p[k].n}</span></h3>${items[k].map((t,i) => { const c = S.checks[k+':'+i]; return `<label class="check ${c?'done':''}"><input type="checkbox" ${c?'checked':''} onchange="tick('${k}',${i},this.checked)"><span>${esc(t)}${c?`<small>✓ ${esc(c.by)} · ${fmt(c.at)}</small>`:''}</span></label>`; }).join('')}</div>`).join('')}</div>`;
+}
+function tick(k,i,v){ check(k,i,v); const t = playbookItems()[k][i]; if(v) addLog('✓ ' + t); const p = phaseProgress(); const idx = PHASES.findIndex(x=>x[0]===k); if(v && p[k].pct===100 && idx<5) S.phase = PHASES[idx+1][0]; else if(v) S.phase = k; save(); render(); }
+
+function vNotes(el){
+  el.innerHTML = `<div class="grid g64"><div class="card"><h3>Activity log</h3>${S.notes.length ? S.notes.map(n => `<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="muted" style="font-size:11.5px">${fmt(n.time)} · ${esc(n.author)}</div><div>${esc(n.text)}</div></div>`).join('') : '<div class="empty">No entries.</div>'}</div>
+  <div class="card" style="align-self:start"><h3>Add note</h3><textarea id="nt" placeholder="Client call, decision, action taken…" style="min-height:120px"></textarea><button class="btn pri" style="margin-top:10px;width:100%;justify-content:center" onclick="const v=document.getElementById('nt').value.trim();if(v){addLog(v);save();render()}">Add to log</button></div></div>`;
+}
+
+function setScore(id, s){ const f = S.findings.find(x=>x.uid===id); const old = scoreOf(f); f.score = s; f.scoreBy = 'analyst'; if(old!==s) addLog(`Re-scored "${f.title}" on ${f.hostName}: ${old} → ${s}`); save(); render(); }
+function vNotable(el){
+  if(ui.nScore===undefined) ui.nScore = 'all';
+  const order = {Bad:0,Suspicious:1,Unknown:2,Good:3};
+  let list = S.findings.filter(f => !['False Positive','Remediated'].includes(f.status));
+  list = list.slice().sort((a,b)=> (order[scoreOf(a)]-order[scoreOf(b)]) || (SEV.indexOf(a.severity)-SEV.indexOf(b.severity)));
+  const c = scoreCounts();
+  let shown = list;
+  if(ui.nScore!=='all') shown = list.filter(f => scoreOf(f)===ui.nScore);
+  else shown = list.filter(f => scoreOf(f)!=='Good');
+  el.innerHTML = caseBanner() + `
+  <div class="card" style="margin-bottom:14px"><h3>Triage queue<span class="r muted" style="font-size:12px">Review what's scored Bad and Suspicious first. Set an item Good to clear it from the risk score and the client report.</span></h3>
+    <div class="grid g4">${SCORES.map(s=>`<div onclick="ui.nScore='${ui.nScore===s?'all':s}';render()" style="cursor:pointer;border-radius:12px;padding:12px 14px;border:1px solid ${ui.nScore===s?SCOREC[s]:'var(--line)'};background:${SCOREC[s]}14"><div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:${SCOREC[s]};font-weight:800">${s}</div><div style="font-size:26px;font-weight:800">${c[s]}</div></div>`).join('')}</div>
+    <div style="margin-top:8px;font-size:12px;color:var(--mut)">${ui.nScore==='all'?'Showing Bad, Suspicious and Unknown (Good hidden). Click a tile to filter.':'Filtered to '+ui.nScore+' — click the tile again for all.'}</div>
+  </div>
+  <div class="card" style="padding:4px 8px">${shown.length ? `<table><thead><tr><th style="width:104px">Score</th><th style="width:84px">Severity</th><th>Item</th><th style="width:116px">Host</th><th style="width:220px">Set score</th></tr></thead><tbody>${shown.map(f=>`<tr><td>${scorePill(scoreOf(f))}${f.scoreBy==='analyst'?'<div class="muted" style="font-size:10px;margin-top:3px">by analyst</div>':''}</td><td>${sevPill(f.severity)}</td><td><b>${esc(f.title)}</b><div class="muted" style="font-size:12.5px">${esc(f.detail)}</div>${f.evidence?`<div class="mono" style="margin-top:4px;font-size:11.5px;color:var(--mut)">${esc(String(f.evidence).slice(0,160))}</div>`:''}</td><td style="font-size:12.5px">${esc(f.hostName)}<div class="muted" style="font-size:11px">${esc(f.category||'')}</div></td><td><div style="display:flex;gap:4px;flex-wrap:wrap">${SCORES.map(s=>`<button class="btn sm" onclick="setScore('${f.uid}','${s}')" style="${scoreOf(f)===s?`border-color:${SCOREC[s]};color:${SCOREC[s]}`:''};padding:3px 8px">${s}</button>`).join('')}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">Nothing to review here.</div>'}</div>`;
+}
+
+function vSummary(el){
+  // merge panels across hosts
+  const logons = [], remote = [], procs = []; let admins = [], acctTotal = 0, acctEnabled = 0;
+  S.hosts.forEach(h => { const p = h.panels||{};
+    (p.logonSummary||[]).forEach(r => logons.push(Object.assign({host:h.host.hostname}, r)));
+    (p.remoteLogons||[]).forEach(r => remote.push(Object.assign({host:h.host.hostname}, r)));
+    (p.processSummary||[]).forEach(r => procs.push(Object.assign({host:h.host.hostname}, r)));
+    admins = admins.concat((p.admins||[]).map(a=>({host:h.host.hostname, name:a})));
+    acctTotal += p.accountsTotal||0; acctEnabled += p.accountsEnabled||0;
+  });
+  logons.sort((a,b)=>(b.failed||0)-(a.failed||0));
+  const sc = scoreCounts();
+  const narr = (S.case.summary||'').trim() || ((S.hosts[0]||{}).summary||{}).text || 'Import a triage.json to build the summary.';
+  el.innerHTML = caseBanner() + `
+  <div class="grid g5" style="margin-bottom:14px">
+    <div class="card kpi"><div class="l">Bad</div><div class="v" style="color:${SCOREC.Bad}">${sc.Bad}</div></div>
+    <div class="card kpi"><div class="l">Suspicious</div><div class="v" style="color:${SCOREC.Suspicious}">${sc.Suspicious}</div></div>
+    <div class="card kpi"><div class="l">Hosts</div><div class="v">${S.hosts.length}</div></div>
+    <div class="card kpi"><div class="l">Local accounts</div><div class="v">${acctEnabled||'–'}</div><div class="d">${acctTotal?acctEnabled+' enabled of '+acctTotal:''}</div></div>
+    <div class="card kpi"><div class="l">Admins</div><div class="v">${admins.length||'–'}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px"><h3>Incident narrative</h3><p style="margin:0;white-space:pre-wrap">${esc(narr)}</p></div>
+  <div class="grid g2">
+    <div class="card"><h3>Logon summary — failed logons by source</h3>${logons.length?`<table><thead><tr><th>Source IP</th><th style="width:70px">Failed</th><th>Accounts targeted</th><th style="width:96px">Host</th></tr></thead><tbody>${logons.slice(0,15).map(r=>`<tr><td class="mono">${esc(r.source)}</td><td><b style="color:${(r.failed||0)>=15?SCOREC.Bad:'inherit'}">${r.failed}</b></td><td style="font-size:12.5px">${esc(r.users||'')}</td><td style="font-size:12px">${esc(r.host)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No failed-logon data. (Older triage.json files have no summary panels — re-run the collector.)</div>'}</div>
+    <div class="card"><h3>Remote / network logons</h3>${remote.length?`<table><thead><tr><th style="width:150px">Time</th><th>User</th><th>Source</th><th style="width:60px">Type</th></tr></thead><tbody>${remote.slice(0,15).map(r=>`<tr><td style="font-size:12px">${fmt(r.time)}</td><td>${esc(r.user)}</td><td class="mono">${esc(r.source||'')}</td><td>${esc(r.type)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No network/RDP logon data.</div>'}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Process summary — processes from user-writable or unsigned paths</h3>${procs.length?`<div class="scroll"><table><thead><tr><th>Process</th><th style="width:60px">PID</th><th>Parent</th><th>Path</th><th>Signature</th></tr></thead><tbody>${procs.slice(0,40).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.pid)}</td><td style="font-size:12.5px">${esc(r.parent||'')}</td><td class="mono">${esc(r.path||'')}</td><td style="font-size:12px;color:${String(r.signature).startsWith('Signed')?'var(--mut)':SCOREC.Suspicious}">${esc(r.signature||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No process summary. Re-run the collector to populate the summary panels.</div>'}</div>`;
+}
+
+function vAttack(el){
+  const live = S.findings.filter(f => f.status!=='False Positive');
+  // technique -> {tactic, name, sev, finds[]}
+  const seen = {};
+  live.forEach(f => {
+    let id = (f.mitre||'').trim();
+    let tac, name;
+    if(id && TECH[id]){ tac = TECH[id].t; name = TECH[id].n; }
+    else if(id && TECH[id.split('.')[0]]){ tac = TECH[id.split('.')[0]].t; name = TECH[id.split('.')[0]].n; id = id.split('.')[0]; }
+    else { tac = ATT_TACTICS.includes(f.category) ? f.category : null; name = id || f.category; }
+    if(!tac || !ATT_TACTICS.includes(tac)) return;
+    const key = (id||name)+'@'+tac;
+    if(!seen[key]) seen[key] = {id:id||'', name, tac, sev:f.severity, finds:[]};
+    if(SEV.indexOf(f.severity) < SEV.indexOf(seen[key].sev)) seen[key].sev = f.severity;
+    seen[key].finds.push(f);
+  });
+  const cells = Object.values(seen);
+  const byTac = {}; ATT_TACTICS.forEach(t => byTac[t] = []);
+  cells.forEach(c => byTac[c.tac].push(c));
+  ATT_TACTICS.forEach(t => byTac[t].sort((a,b)=>SEV.indexOf(a.sev)-SEV.indexOf(b.sev)));
+  const nTac = ATT_TACTICS.filter(t => byTac[t].length).length;
+  const unmapped = live.filter(f => { const id=(f.mitre||'').trim(); const b=id.split('.')[0]; return !(TECH[id]||TECH[b]) && !ATT_TACTICS.includes(f.category); });
+  el.innerHTML = caseBanner() + `
+  <div class="card" style="margin-bottom:14px"><h3>MITRE ATT&CK coverage<span class="r muted" style="font-size:12px">${cells.length} technique(s) observed across ${nTac} of ${ATT_TACTICS.length} tactics</span></h3>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:4px">${SEV.slice(0,4).map(s=>`<span style="font-size:12px;color:var(--mut)"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${SEVC[s]};margin-right:5px;vertical-align:0"></span>${s}</span>`).join('')}<span style="font-size:12px;color:var(--mut)"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--line);margin-right:5px;vertical-align:0"></span>Not observed</span></div>
+  </div>
+  ${cells.length===0 ? '<div class="card empty">No techniques mapped yet. Import a triage.json to populate the matrix.</div>' : `
+  <div style="overflow-x:auto"><div style="display:grid;grid-template-columns:repeat(${ATT_TACTICS.length},minmax(90px,1fr));gap:6px;min-width:${ATT_TACTICS.length*98}px">
+    ${ATT_TACTICS.map(t => { const on = byTac[t].length>0;
+      return `<div><div style="font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:${on?'var(--a)':'var(--mut)'};padding:0 2px 8px;border-bottom:2px solid ${on?'var(--a)':'var(--line)'};margin-bottom:8px;min-height:44px;display:flex;align-items:flex-end">${esc(t)}</div>
+      ${byTac[t].length ? byTac[t].map(c => { const col=SEVC[c.sev]; return `<div title="${esc(c.finds.map(f=>f.title).join(' · '))}" style="background:${col}22;border:1px solid ${col}77;border-left:3px solid ${col};border-radius:7px;padding:7px 8px;margin-bottom:6px;cursor:default"><div style="font-family:Consolas,monospace;font-size:10.5px;color:var(--tx)">${esc(c.id||'—')}${c.finds.length>1?` <span>×${c.finds.length}</span>`:''}</div><div style="font-size:11.5px;line-height:1.25;margin-top:2px">${esc(c.name)}</div></div>`; }).join('') : `<div style="border:1px dashed var(--line);border-radius:7px;min-height:30px"></div>`}</div>`; }).join('')}
+  </div></div>`}
+  ${unmapped.length ? `<div class="card" style="margin-top:14px"><h3>Other findings (no ATT&CK technique)</h3>${unmapped.map(f=>`<div style="padding:4px 0;border-bottom:1px solid var(--line)">${sevPill(f.severity)} &nbsp;${esc(f.title)} <span class="muted" style="font-size:12px">· ${esc(f.category||'')}</span></div>`).join('')}</div>`:''}
+  <p class="muted" style="font-size:12px;margin:12px 2px">Each lit cell is an attack technique seen in this case, coloured by its highest severity. Hover a cell to see the findings behind it. Based on the MITRE ATT&CK® enterprise matrix.</p>`;
+}
+
+function spark(hist){
+  if(!hist.length) return '';
+  const w=160,h=40,pad=4,max=100;
+  const pts = hist.map((s,i)=>{ const x=pad + (hist.length===1?0:i*(w-2*pad)/(hist.length-1)); const y=h-pad-((s.score||0)/max)*(h-2*pad); return [x,y]; });
+  const d = pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const last = hist[hist.length-1];
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${hist.length>1?`<path d="${d}" fill="none" stroke="var(--a)" stroke-width="2"/>`:''}${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${i===pts.length-1?SEVC[last.level]||'var(--a)':'var(--a)'}"/>`).join('')}</svg>`;
+}
+function vTrend(el){
+  const rows = S.hosts.map(h => {
+    const series = (h.history||[]).concat([{at:h.collected, score:(h.risk||{}).score||0, level:(h.risk||{}).level||'Info', counts:(h.risk||{}).counts||{}}]);
+    return {h, series, first:series[0], last:series[series.length-1], rescanned:series.length>1};
+  });
+  const anyRescan = rows.some(r => r.rescanned);
+  const totalFirst = rows.reduce((a,r)=>a+(r.first.score||0),0), totalLast = rows.reduce((a,r)=>a+(r.last.score||0),0);
+  el.innerHTML = caseBanner() + `
+  ${rows.length===0 ? '<div class="card empty">No hosts yet. Import a triage.json, remediate, then re-run the collector and import again to see the risk drop.</div>' : `
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card kpi"><div class="l">Hosts tracked</div><div class="v">${rows.length}</div><div class="d">${rows.filter(r=>r.rescanned).length} rescanned</div></div>
+    <div class="card kpi"><div class="l">Avg risk, first scan</div><div class="v">${rows.length?Math.round(totalFirst/rows.length):0}</div><div class="d">across all hosts</div></div>
+    <div class="card kpi"><div class="l">Avg risk, latest</div><div class="v" style="color:${totalLast<totalFirst?SEVC.Low:'inherit'}">${rows.length?Math.round(totalLast/rows.length):0}</div><div class="d">${totalLast<totalFirst?('down '+Math.round((totalFirst-totalLast)/rows.length)+' pts'):'no change yet'}</div></div>
+  </div>
+  ${!anyRescan ? `<div class="card" style="margin-bottom:14px;border-color:color-mix(in srgb,var(--a) 40%,var(--line))"><div class="row" style="gap:12px"><div style="font-size:22px;color:var(--a)">↻</div><div><b>Show the client their risk going down.</b><div class="muted" style="font-size:13px">After you contain and clean a host, run the collector on it again and import the new triage.json. This page will show the before-and-after drop in its risk score — the proof that the incident is resolved.</div></div></div></div>`:''}
+  ${rows.map(r => { const drop = (r.first.score||0)-(r.last.score||0); const col = r.last.score>=70?SEVC.Critical:r.last.score>=40?SEVC.High:r.last.score>=15?SEVC.Medium:SEVC.Low;
+    return `<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;gap:16px;flex-wrap:nowrap"><div style="min-width:0"><b style="font-size:15px">${esc(r.h.host.hostname)}</b> <span class="pill">${esc(r.h.containment||'')}</span>
+      <div class="muted" style="font-size:12.5px;margin-top:3px">${r.rescanned?`First scan ${fmt(r.first.at)} → latest ${fmt(r.last.at)}`:`Scanned once · ${fmt(r.last.at)}`}</div></div>
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:nowrap">
+        ${r.rescanned?`<div style="text-align:center"><div class="muted" style="font-size:10.5px;text-transform:uppercase;letter-spacing:1px">Then</div><div style="font-size:22px;font-weight:800;color:var(--mut)">${r.first.score||0}</div></div><div style="font-size:20px;color:var(--mut)">→</div>`:''}
+        <div style="text-align:center"><div class="muted" style="font-size:10.5px;text-transform:uppercase;letter-spacing:1px">${r.rescanned?'Now':'Risk'}</div><div style="font-size:26px;font-weight:800;color:${col}">${r.last.score||0}</div></div>
+        ${r.rescanned?`<div style="text-align:center"><div class="muted" style="font-size:10.5px;text-transform:uppercase;letter-spacing:1px">Change</div><div style="font-size:18px;font-weight:800;color:${drop>0?SEVC.Low:drop<0?SEVC.Critical:'var(--mut)'}">${drop>0?'−'+drop:drop<0?'+'+(-drop):'0'}</div></div>`:''}
+        <div>${spark(r.series)}</div>
+      </div></div>
+      ${r.rescanned && drop>0 ? `<div style="margin-top:10px;padding:8px 12px;background:#14723814;border:1px solid #14723844;border-radius:9px;font-size:13px;color:var(--tx)">Risk reduced from <b>${r.first.score}</b> to <b>${r.last.score}</b> after remediation — a ${Math.round(100*drop/(r.first.score||1))}% reduction.</div>`:''}
+    </div>`; }).join('')}`}`;
+}
+
+function qsCopy(btn){
+  const cmd = btn.getAttribute('data-cmd');
+  try { navigator.clipboard.writeText(cmd); toast('Command copied'); }
+  catch(e){ const r=document.createRange(); r.selectNode(btn.previousElementSibling); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
+}
+function vQuick(el){
+  const cmd = 'powershell -ExecutionPolicy Bypass -File ".\\Invoke-IRTriage.ps1" -CaseId "' + esc(S.case.id) + '" -Client "' + esc(S.case.client||'Client Name') + '" -Analyst "' + esc(S.case.lead||'Your Name') + '"';
+  el.innerHTML = `<style>
+  .qs{max-width:900px}
+  .qs .cover{background:linear-gradient(135deg,var(--a),var(--a2));color:#FFFFFF;border-radius:16px;padding:26px 28px;margin-bottom:16px}
+  .qs .cover .kick{font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;opacity:.75}
+  .qs .cover h2{font-size:26px;font-weight:800;margin:8px 0 6px;color:#FFFFFF}
+  .qs .cover p{margin:0;font-size:15px;max-width:60ch;color:#FFFFFF;opacity:.85}
+  .qs .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+  .qs .rules{background:#C4251D1a;border:1px solid #C4251D55;border-radius:12px;padding:16px 18px}
+  .qs .rules h3{color:#A8201A;font-size:14px;font-weight:800;letter-spacing:.4px;margin:0 0 8px;text-transform:uppercase}
+  .qs .rules ul{margin:0;padding-left:18px}.qs .rules li{margin:5px 0}
+  .qs .part{display:flex;align-items:center;gap:13px;margin-bottom:8px}
+  .qs .part .tag{width:40px;height:40px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:var(--a);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+  .qs .part h3{font-size:20px;font-weight:800;margin:0}.qs .part .sub{color:var(--mut);font-size:12.5px;margin-top:2px}
+  .qs .step{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+  .qs .step:first-of-type{border-top:0}
+  .qs .num{font-size:26px;font-weight:800;color:var(--a);line-height:1}
+  .qs .step h4{font-size:15.5px;font-weight:700;margin:0 0 3px}
+  .qs .step p{margin:0;color:var(--mut);font-size:14px}.qs .step p b{color:var(--tx);font-weight:600}
+  .qs .cmd{position:relative;margin:11px 0 2px;background:#e4f5f9;border:1px solid var(--line);border-radius:10px;color:#06131b;font:12.5px/1.6 Consolas,monospace;padding:12px 44px 12px 14px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+  .qs .cmd button{position:absolute;top:7px;right:7px;width:30px;height:30px;border:0;border-radius:7px;background:#cdeaf1;color:#065f74;cursor:pointer;font-size:14px}
+  .qs .cmd button:hover{background:#ffffff33}
+  .qs .meter{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .qs .lvl{border-radius:12px;padding:13px;border:1px solid var(--line)}
+  .qs .lvl .nm{font-weight:800;font-size:14px}.qs .lvl .dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:7px}
+  .qs .lvl .rng{font-size:12px;color:var(--mut);margin:2px 0 7px}.qs .lvl .do{font-size:13px}
+  .qs .lvl.c{background:#C4251D1a}.qs .lvl.c .nm{color:#A8201A}.qs .lvl.c .dot{background:#C4251D}
+  .qs .lvl.h{background:#A843001a}.qs .lvl.h .nm{color:#8A3B00}.qs .lvl.h .dot{background:#A84300}
+  .qs .lvl.m{background:#8053001a}.qs .lvl.m .nm{color:#6B4A00}.qs .lvl.m .dot{background:#805300}
+  .qs .lvl.l{background:#1472381a}.qs .lvl.l .nm{color:#0F5130}.qs .lvl.l .dot{background:#147238}
+  .qs .anno{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .qs .anno .r{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:11px 15px;border-top:1px solid var(--line)}
+  .qs .anno .r:first-child{border-top:0;background:var(--panel2)}
+  .qs .anno .k{font-weight:700;font-size:13px}.qs .anno .v{color:var(--mut);font-size:13.5px}.qs .anno .v b{color:var(--tx);font-weight:600}
+  .qs .note{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--a) 14%,transparent);border:1px solid color-mix(in srgb,var(--a) 40%,transparent);border-radius:12px;padding:14px 16px;margin-top:14px}
+  .qs .note b{color:var(--tx)}
+  .qs .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .qs .mini{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:13px 15px}
+  .qs .mini h4{font-size:13.5px;font-weight:700;margin:0 0 4px}.qs .mini p{margin:0;color:var(--mut);font-size:13px}
+  .qs .pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;background:#C4251D1a;color:#A8201A}
+  @media(max-width:620px){.qs .meter,.qs .g2{grid-template-columns:1fr 1fr}.qs .anno .r{grid-template-columns:1fr}}
+  </style>
+  <div class="qs">
+    <div class="cover"><div class="kick">Incident Response · Quick Start</div><h2>If a computer looks compromised, start here</h2><p>A step-by-step card for using this suite. No security background needed — work top to bottom. Full detail is in the written guide.</p></div>
+
+    <div class="card"><div class="rules"><h3>The three golden rules — do these first</h3><ul>
+      <li><b>Do not turn the computer off or restart it.</b> That erases the best evidence.</li>
+      <li><b>If you suspect ransomware, unplug the network cable and turn off Wi-Fi</b> — but leave it powered on.</li>
+      <li><b>Take a photo of the screen</b> (especially any ransom note) and write down the time.</li>
+    </ul></div></div>
+
+    <div class="card">
+      <div class="part"><div class="tag">A</div><div><h3>Collect the evidence</h3><div class="sub">On the affected computer · read-only, changes nothing</div></div></div>
+      <div class="step"><div class="num">1</div><div><h4>Copy the tool onto the computer</h4><p>Copy <b>Invoke-IRTriage.ps1</b> (or <b>IRTriage.exe</b>) from your USB to the Desktop.</p></div></div>
+      <div class="step"><div class="num">2</div><div><h4>Open PowerShell as administrator</h4><p>Start → type <b>PowerShell</b> → right-click → <b>Run as administrator</b> → <b>Yes</b>.</p></div></div>
+      <div class="step"><div class="num">3</div><div><h4>Run this one line</h4><p>Already filled in with this case's details. Make sure the file is on the Desktop, then paste and press Enter.</p>
+        <div class="cmd">${esc(cmd)}<button data-cmd="${esc(cmd)}" onclick="qsCopy(this)" aria-label="Copy command">\u29c9</button></div></div></div>
+      <div class="step"><div class="num">4</div><div><h4>Wait for the report to open</h4><p>It runs each check, then opens a report. <b>Red lines</b> on screen are serious findings as they are found.</p></div></div>
+      <div class="step"><div class="num">5</div><div><h4>Save the evidence</h4><p>Copy the <b>.zip</b> from <b>C:\\IR-Evidence</b> to your evidence USB. More computers? Repeat with the <b>same case number</b>.</p></div></div>
+    </div>
+
+    <div class="card">
+      <div class="part"><div class="tag" style="font-size:15px">\u2460</div><div><h3>What the risk score means</h3><div class="sub">The report shows one number, 0 to 100</div></div></div>
+      <div class="meter">
+        <div class="lvl c"><div class="nm"><span class="dot"></span>Critical</div><div class="rng">70–100, or any red finding</div><div class="do">Live attack. Isolate the computer now and start the response.</div></div>
+        <div class="lvl h"><div class="nm"><span class="dot"></span>High</div><div class="rng">40–69</div><div class="do">Serious. Review findings today and plan to contain.</div></div>
+        <div class="lvl m"><div class="nm"><span class="dot"></span>Medium</div><div class="rng">15–39</div><div class="do">Investigate. Usually risky software or weak settings.</div></div>
+        <div class="lvl l"><div class="nm"><span class="dot"></span>Low</div><div class="rng">0–14</div><div class="do">Minor. Note it, suggest fixes, close.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="part"><div class="tag" style="font-size:15px">\u2461</div><div><h3>How to read one finding</h3><div class="sub">Every finding is laid out the same way</div></div></div>
+      <div class="anno">
+        <div class="r"><div class="k">Example</div><div class="v"><span class="pill">Critical</span> &nbsp;<b>Ransomware indicators found: 4,812 files</b></div></div>
+        <div class="r"><div class="k">Severity</div><div class="v">How urgent — colour matches the table above. <b>Critical and High first.</b></div></div>
+        <div class="r"><div class="k">Title &amp; detail</div><div class="v">Plain-English description of what was found and why it matters.</div></div>
+        <div class="r"><div class="k">Evidence</div><div class="v">The proof — a file path, a command, or an IP address.</div></div>
+        <div class="r"><div class="k">ATT&amp;CK code</div><div class="v">A link (like <b>T1486</b>) to the attack technique. Optional reading.</div></div>
+      </div>
+      <div class="note"><div style="color:var(--a);font-size:18px">\u2139</div><div>A finding is a <b>lead, not a verdict.</b> Confirm each Critical and High one before telling the client it's an attack. Public IPs listed as indicators aren't dangerous by themselves.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="part"><div class="tag">B</div><div><h3>Build the case — here in this console</h3><div class="sub">Works offline · saves in this browser</div></div></div>
+      <div class="step"><div class="num">1</div><div><h4>Start a new case</h4><p><b>Case Settings → Start new case</b>, then fill in the case number, client and incident type.</p></div></div>
+      <div class="step"><div class="num">2</div><div><h4>Drag in the results</h4><p>Open <b>Hosts &amp; Triage</b> and drop the <b>triage.json</b> file from the evidence folder onto the drop zone. One per computer.</p></div></div>
+      <div class="step"><div class="num">3</div><div><h4>Review the Notable Items</h4><p>Open <b>Notable Items</b> and work the <b>Bad</b> items first, then <b>Suspicious</b>. Set anything that's a false alarm to <b>Good</b> to clear it from the score and the report. The <b>Summary</b> tab gives you the one-screen picture.</p></div></div>
+      <div class="step"><div class="num">4</div><div><h4>Block indicators and work the playbook</h4><p>In <b>Indicators (IOCs)</b> mark the bad ones <b>Blocked</b>, then tick off the <b>Response Playbook</b> as you contain and clean up.</p></div></div>
+      <div class="step"><div class="num">5</div><div><h4>Save often</h4><p>Click <b>Export case</b> regularly. That file is your backup and the way to move the case to another computer.</p></div></div>
+    </div>
+
+    <div class="card">
+      <div class="part"><div class="tag">C</div><div><h3>Deliver the report</h3><div class="sub">The part the client sees</div></div></div>
+      <div class="g2">
+        <div class="mini"><h4>1 · Write the summary</h4><p>In Case Settings, a few plain sentences: what happened, how they got in, what you did.</p></div>
+        <div class="mini"><h4>2 · Open Client Report</h4><p>Proofread it. Dashed-outline text can be edited right on the page.</p></div>
+        <div class="mini"><h4>3 · Save as PDF</h4><p><b>Print / Save as PDF</b>, and turn on <b>Background graphics</b> so colours print.</p></div>
+        <div class="mini"><h4>4 · Send it safely</h4><p>Share over encrypted email or a secure link, and walk the client through it on a call.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="part"><div class="tag" style="font-size:15px">?</div><div><h3>If something looks wrong</h3><div class="sub">The four most common hiccups</div></div></div>
+      <div class="g2">
+        <div class="mini"><h4>"Running scripts is disabled"</h4><p>Use the full command in step A-3 (it includes <b>-ExecutionPolicy Bypass</b>), or run the EXE.</p></div>
+        <div class="mini"><h4>"Blocked by antivirus"</h4><p>False alarm — the tool looks <i>for</i> attack keywords. On your own machines, add a folder exclusion. Never disable a client's antivirus.</p></div>
+        <div class="mini"><h4>Report says "not elevated"</h4><p>PowerShell wasn't run as administrator. Reopen it with <b>Run as administrator</b>.</p></div>
+        <div class="mini"><h4>"Not a triage.json file"</h4><p>Wrong file. Use <b>triage.json</b> from the evidence folder, not the report or the zip.</p></div>
+      </div>
+    </div>
+  </div>`;
+}
+function vCase(el){
+  const c = S.case; const f = (k,l,t) => `<div><label class="f">${l}</label><input type="${t||'text'}" value="${esc(c[k])}" onchange="S.case['${k}']=this.value;save();renderNav()"></div>`;
+  el.innerHTML = `<div class="grid g2"><div class="card"><h3>Case details</h3><div class="grid g2">${f('id','Case ID')}${f('title','Incident title')}${f('client','Client')}${f('lead','Incident lead')}
+  <div><label class="f">Incident type</label><select onchange="S.case.type=this.value;save()">${Object.entries(INCTYPES).map(([k,v])=>`<option value="${k}" ${c.type===k?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div><label class="f">Severity</label><select onchange="S.case.severity=this.value;save()">${SEV.slice(0,4).map(s=>`<option ${c.severity===s?'selected':''}>${s}</option>`).join('')}</select></div></div>
+  <label class="f" style="margin-top:10px">Client contacts</label><textarea onchange="S.case.contacts=this.value;save()">${esc(c.contacts)}</textarea>
+  <label class="f" style="margin-top:10px">Executive summary (appears in client report)</label><textarea style="min-height:130px" onchange="S.case.summary=this.value;save()">${esc(c.summary)}</textarea></div>
+  <div><div class="card" style="margin-bottom:14px"><h3>Case file</h3><div class="row"><button class="btn" onclick="exportCase()">⇩ Export case (.json)</button><label class="btn">⇪ Open case file<input type="file" accept=".json" hidden onchange="readFiles(this.files)"></label></div><p class="muted" style="font-size:12.5px">The case file holds everything in this console. Keep it with the evidence package.</p></div>
+  <div class="card" style="margin-bottom:14px"><h3>Demo</h3><p class="muted" style="font-size:12.5px;margin-top:0">Load a realistic sample ransomware case to walk a prospect through the console.</p><button class="btn" onclick="askConfirm('Replace the current case with the demo case?',()=>{S=demoCase();save();go('dash')})">Load demo case</button></div>
+  <div class="card"><h3>New case</h3><button class="btn dng" onclick="askConfirm('Start a new empty case? Export the current one first if you need it.',()=>{S=blankCase();save();go('case')})">Start new case</button></div></div></div>`;
+}
+
+/* ---------------- client report ---------------- */
+function vReport(el){
+  const c = S.case, live = S.findings.filter(f=>f.status!=='False Positive');
+  const cn = counts(live), score = caseScore(), tl = allTimeline().filter(t => t.severity!=='Info' || t.manual);
+  const items = playbookItems(); const done = Object.keys(S.checks).map(k => { const [p,i] = k.split(':'); return {p, t:items[p] && items[p][+i], at:S.checks[k].at}; }).filter(x=>x.t).sort((a,b)=>new Date(a.at)-new Date(b.at));
+  const recs = [...new Set(S.hosts.flatMap(h => (h.summary||{}).recommendations||[]))];
+  const autoSummary = `${BRAND.name} responded to a ${(INCTYPES[c.type]||'security').toLowerCase()} incident affecting ${c.client||'the client'}. ${S.hosts.length} endpoint(s) were triaged, producing ${live.length} findings (${cn.Critical} critical, ${cn.High} high) and ${S.iocs.length} indicators of compromise. The case is currently ${c.status.toLowerCase()}.`;
+  el.innerHTML = `<div class="row noprint" style="margin-bottom:14px"><span class="muted">Text with a dashed outline on hover is editable before printing.</span><span style="flex:1"></span><button class="btn" onclick="downloadReport()">⇩ Download HTML</button><button class="btn pri" onclick="window.print()">Print / Save as PDF</button></div>
+  <div id="reportDoc">
+    <div class="rhead"><div class="lg" style="${BRAND.reportBadge||''}">${BRAND.logo}</div><div><div style="font-weight:800;font-size:18px">${esc(BRAND.name)}</div><div class="muted" style="font-size:12px">${esc(BRAND.tagline)}</div></div><div style="margin-left:auto;text-align:right"><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--rA);font-weight:700">Incident Response Report</div><div style="font-weight:800;font-size:18px">${esc(c.id)}</div><div class="muted" style="font-size:12px">${new Date().toLocaleDateString([], {year:'numeric',month:'long',day:'numeric'})}</div></div></div>
+    <p style="font-size:10.5px;letter-spacing:1.5px;color:#b91c1c;font-weight:700;margin:10px 0 0">CONFIDENTIAL — PREPARED FOR ${esc((c.client||'CLIENT').toUpperCase())}</p>
+    <h1 style="margin-top:18px" contenteditable>${esc(c.title)}</h1>
+    <h2>1. Executive summary</h2>
+    <div style="display:grid;grid-template-columns:1fr 170px;gap:20px;align-items:center"><div contenteditable>${esc(c.summary || autoSummary).replace(/\n/g,'<br>')}</div><div class="box" style="text-align:center">${ring(score,110,10).replace('#06131b','#111827').replace('#c3dbe2','#e5e7eb')}<div style="font-weight:700;margin-top:4px">Risk ${score}/100</div><div class="muted" style="font-size:12px">Severity: ${esc(c.severity)}</div></div></div>
+    <h2>2. Incident overview</h2>
+    <div class="kv"><span class="muted">Client</span><span>${esc(c.client)}</span><span class="muted">Incident type</span><span>${esc(INCTYPES[c.type])}</span><span class="muted">Severity / status</span><span>${esc(c.severity)} / ${esc(c.status)}</span><span class="muted">Case opened</span><span>${fmt(c.opened)}</span>${c.closed?`<span class="muted">Case closed</span><span>${fmt(c.closed)}</span>`:''}<span class="muted">Incident lead</span><span>${esc(c.lead)}</span><span class="muted">Systems in scope</span><span>${S.hosts.map(h=>`${esc(h.host.hostname)} (${esc(h.containment)})`).join(', ')||'—'}</span></div>
+    <h2>3. Key findings</h2>
+    <table><thead><tr><th style="width:80px">Severity</th><th>Finding</th><th style="width:110px">Host</th><th style="width:90px">ATT&amp;CK</th><th style="width:100px">Status</th></tr></thead><tbody>${live.sort((a,b)=>SEV.indexOf(a.severity)-SEV.indexOf(b.severity)).filter(f=>['Critical','High','Medium'].includes(f.severity)).map(f=>`<tr><td><b style="color:${SEVC[f.severity]}">${esc(f.severity)}</b></td><td><b>${esc(f.title)}</b><div class="muted">${esc(f.detail)}</div>${f.note?`<div style="margin-top:3px"><i>Analyst: ${esc(f.note)}</i></div>`:''}</td><td>${esc(f.hostName)}</td><td class="mono">${esc(f.mitre||'')}</td><td>${esc(f.status)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No significant findings.</td></tr>'}</tbody></table>
+    ${cn.Low ? `<p class="muted" style="font-size:12px">${cn.Low} low-severity hygiene finding(s) are listed in the technical appendix (triage reports).</p>`:''}
+    <h2>4. Timeline of events</h2>
+    <table><thead><tr><th style="width:150px">Time</th><th style="width:120px">Source</th><th>Event</th></tr></thead><tbody>${tl.slice(-60).map(t=>`<tr><td style="white-space:nowrap">${fmt(t.time)}</td><td>${esc(t.source)}</td><td>${esc(t.event)}${t.host?` <span class="muted">(${esc(t.host)})</span>`:''}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">—</td></tr>'}</tbody></table>
+    <h2>5. Response actions taken</h2>
+    ${done.length ? `<table><thead><tr><th style="width:150px">When</th><th style="width:160px">Phase</th><th>Action</th></tr></thead><tbody>${done.map(d=>`<tr><td>${fmt(d.at)}</td><td>${esc((PHASES.find(p=>p[0]===d.p)||[])[1])}</td><td>${esc(d.t)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No actions recorded yet.</p>'}
+    <h2>6. Indicators of compromise</h2>
+    <table><thead><tr><th style="width:110px">Type</th><th>Value</th><th style="width:110px">Status</th></tr></thead><tbody>${S.iocs.filter(i=>i.status!=='Benign').slice(0,80).map(i=>`<tr><td>${esc(i.type)}</td><td class="mono">${esc(i.value)}</td><td>${esc(i.status)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">None.</td></tr>'}</tbody></table>
+    <h2>7. Recommendations</h2>
+    <ol contenteditable>${(recs.length?recs:['Enforce MFA on all remote access and email.','Maintain offline / immutable backups and test restores quarterly.','Deploy EDR with 24x7 monitoring on all endpoints.','Run security-awareness training focused on phishing.']).map(r=>`<li style="margin:4px 0">${esc(r)}</li>`).join('')}</ol>
+    <h2>8. Evidence &amp; chain of custody</h2>
+    <table><thead><tr><th style="width:70px">ID</th><th>Item</th><th>SHA-256</th><th style="width:180px">Custody</th></tr></thead><tbody>${S.evidence.map(e=>`<tr><td class="mono">${esc(e.eid)}</td><td>${esc(e.desc)}<div class="muted">${esc(e.location||'')}</div></td><td class="mono" style="font-size:10.5px">${esc(e.hash||'—')}</td><td style="font-size:11.5px">Collected by ${esc(e.collectedBy)}${e.custody.map(c=>`<br>→ ${esc(c.to)} (${fmt(c.time)})`).join('')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">—</td></tr>'}</tbody></table>
+    <div style="margin-top:40px;padding-top:14px;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between;font-size:11.5px" class="muted"><span><b style="color:#111827">${esc(BRAND.name)}</b> · ${esc([BRAND.contact,BRAND.email,BRAND.phone,BRAND.website].filter(Boolean).join(' · '))}</span><span>Generated with ${esc(BRAND.product)} v${esc(BRAND.version)}</span></div>
+  </div>`;
+}
+function downloadReport(){ const doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(S.case.id) + ' — Incident Response Report</title><style>:root{--rA:' + (BRAND.print || BRAND.accent) + '}body{font-family:Segoe UI,Arial,sans-serif;margin:0;padding:clamp(12px,3vw,30px);background:#e5e7eb}*{box-sizing:border-box}' + reportCss() + '@media print{body{padding:0;background:#fff}}</style></head><body>' + document.getElementById('reportDoc').outerHTML.replace(/ contenteditable(="[^"]*")?/g,'') + '</body></html>'; download(S.case.id + '_IR_report.html', doc, 'text/html'); }
+function reportCss(){
+  let css = ''; for(const sh of document.styleSheets){ try{ for(const r of sh.cssRules){ if(r.selectorText && r.selectorText.includes('#reportDoc')) css += r.cssText; } }catch(e){} }
+  return css + '.mono{font-family:Consolas,monospace;font-size:12px;word-break:break-all}table{width:100%;border-collapse:collapse}td,th{padding:7px;text-align:left;vertical-align:top}';
+}
+
+/* ---------------- utils ---------------- */
+const rid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random()*16|0).toString(16));
+function download(name, text, mime){ const b = new Blob([text], {type:mime||'text/plain'}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 500); }
+function exportCase(){ download(S.case.id + '_case.json', JSON.stringify({schema:'ircc-case/1', brand:BRAND.name, exported:new Date().toISOString(), data:S}, null, 2), 'application/json'); toast('Case exported'); }
+function openModal(h){ document.getElementById('modalBox').innerHTML = h; document.getElementById('modal').classList.add('on'); }
+let _cf=null;
+function askConfirm(msg, fn){ _cf = fn; openModal(`<h3 style="margin-top:0">Please confirm</h3><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="closeModal();_cf&&_cf()">Confirm</button></div>`); }
+function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+document.getElementById('modal').addEventListener('click', e => { if(e.target.id==='modal') closeModal(); });
+
+/* ---------------- demo case ---------------- */
+function demoCase(){
+  S = blankCase();
+  const now = Date.now(), H = 3600000;
+  const t = h => new Date(now - h*H).toISOString();
+  Object.assign(S.case, {id:'IR-2026-0147', title:'Ransomware encryption on front-desk workstation', client:'Lakeside Family Dental', type:'ransomware', severity:'Critical', status:'Contained', lead:BRAND.name, opened:t(30), contacts:'Dr. A. Rivera (Owner) · Office manager · Cyber-insurance hotline claim #CL-55821'});
+  const fd = {schema:'ircs-triage/1', tool:{name:'IR Triage Collector', version:'1.0.3'}, case:{caseId:'IR-2026-0147', client:'Lakeside Family Dental', analyst:BRAND.name, finishedUtc:t(27)},
+    host:{hostname:'FRONTDESK-01', os:'Microsoft Windows 11 Pro', osBuild:'22631', manufacturer:'Dell Inc.', model:'OptiPlex 7010', serial:'7XK2Q94', ipAddresses:'192.168.10.21', domain:'WORKGROUP', partOfDomain:false, loggedOnUser:'FRONTDESK-01\\reception', lastBoot:'2026-11-16 07:58:12'},
+    risk:{score:100, level:'Critical', counts:{Critical:5, High:5, Medium:3, Low:2, Info:0}},
+    summary:{text:'The collection identified 5 critical finding(s) that indicate likely malicious activity on FRONTDESK-01. Immediate containment is recommended. Activity concentrated in: Persistence, Impact, Initial Access.', recommendations:['Isolate the endpoint from the network (keep it powered on to preserve memory) until analysis is complete.','Reset passwords for accounts used on this host and review sign-ins for those accounts elsewhere; enforce MFA.','Remove confirmed persistence (autoruns, tasks, services, WMI) only after evidence is preserved; consider re-imaging.','Ransomware playbook: identify patient zero, check other hosts and backups, do not pay or contact actors without legal/insurance counsel.','Block the 9 indicator(s) of compromise at the firewall / EDR and sweep the rest of the environment for them.']},
+    stats:{processes:187, connections:64, services:241, tasks:9, failedLogons:1342, autoruns:11},
+    findings:[
+      {id:'F-001', severity:'Critical', category:'Impact', title:'Ransomware indicators found: 4,812 file(s)', detail:'File names match known ransom-note names or encrypted-file extensions. ISOLATE THE HOST from the network immediately.', mitre:'T1486', evidence:'C:\\Users\\reception\\Desktop\\README_RESTORE_FILES.txt\nC:\\Users\\reception\\Documents\\Patients\\schedule.xlsx.akira'},
+      {id:'F-002', severity:'Critical', category:'Initial Access', title:'Successful logon from brute-force source 185.220.101.47', detail:"User 'reception' logged on (type 10) from an IP that produced 1,298 failed logons. Possible compromised credentials.", mitre:'T1078', evidence:'reception @ 185.220.101.47'},
+      {id:'F-003', severity:'Critical', category:'Execution', title:'Shadow copy / backup deletion (historical)', detail:'Recorded in Security 4688 by reception.', mitre:'T1490', evidence:'vssadmin.exe delete shadows /all /quiet'},
+      {id:'F-004', severity:'Critical', category:'Defense Evasion', title:'Defender real-time protection is OFF', detail:'Real-time protection is disabled. Attackers commonly disable AV before deploying payloads.', mitre:'T1562.001', evidence:''},
+      {id:'F-005', severity:'Critical', category:'Defense Evasion', title:'Event log cleared (Security)', detail:'Log cleared by reception. Attackers clear logs to hide activity.', mitre:'T1070.001', evidence:''},
+      {id:'F-006', severity:'High', category:'Credential Access', title:'Brute-force pattern: 1,298 failed logons from 185.220.101.47', detail:'Accounts targeted: administrator, admin, reception, user, scanner', mitre:'T1110', evidence:'185.220.101.47'},
+      {id:'F-007', severity:'High', category:'Persistence', title:'Suspicious scheduled task: \\SysUpdateCheck', detail:"Non-Microsoft task runs as 'SYSTEM' and launches a script interpreter.", mitre:'T1053.005', evidence:'powershell.exe -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA...'},
+      {id:'F-008', severity:'High', category:'Persistence', title:'Local user account created: svc_backup', detail:'Created by reception.', mitre:'T1136.001', evidence:'svc_backup'},
+      {id:'F-009', severity:'High', category:'Privilege Escalation', title:'Account added to Administrators', detail:'Member svc_backup added by reception.', mitre:'T1098', evidence:'S-1-5-21-…-1004'},
+      {id:'F-010', severity:'High', category:'Command & Control', title:'Internet connection from process in user-writable path: AnyDesk.exe', detail:'C:\\Users\\Public\\AnyDesk.exe connected to 45.142.212.61:443.', mitre:'T1071', evidence:'45.142.212.61:443'},
+      {id:'F-011', severity:'Medium', category:'Defense Evasion', title:'Defender exclusion (Path): C:\\Users\\Public', detail:'Exclusions blind antivirus to a location.', mitre:'T1562.001', evidence:'C:\\Users\\Public'},
+      {id:'F-012', severity:'Medium', category:'Initial Access', title:'RDP enabled without Network Level Authentication', detail:'NLA reduces exposure to RDP brute force.', mitre:'T1021.001', evidence:''},
+      {id:'F-013', severity:'Medium', category:'Execution', title:'3 unsigned executable(s) dropped in user-writable folders', detail:'Review and submit hashes to VirusTotal.', mitre:'T1105', evidence:'C:\\Users\\Public\\w.exe\nC:\\Users\\Public\\AnyDesk.exe\nC:\\Windows\\Temp\\netscan.exe'},
+      {id:'F-014', severity:'Low', category:'Credential Access', title:'LSASS is not running as a protected process', detail:'Enable LSA protection (RunAsPPL).', mitre:'T1003.001', evidence:''},
+      {id:'F-015', severity:'Low', category:'Remote Access', title:'Dual-use tool installed: Advanced IP Scanner 2.5', detail:'Scanning tools are common in ransomware intrusions.', mitre:'T1219', evidence:''}
+    ],
+    iocs:[{type:'IP',value:'185.220.101.47',context:'1,298 failed logons + successful RDP'},{type:'IP',value:'45.142.212.61',context:'AnyDesk C2 / exfil'},{type:'SHA256',value:'3f9a1c0e7b52d6a8e4f1c2b9d0a7e6f5c4b3a2918f7e6d5c4b3a29180f7e6d5c',context:'C:\\Users\\Public\\w.exe (encryptor)'},{type:'SHA256',value:'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90',context:'C:\\Windows\\Temp\\netscan.exe'},{type:'File path',value:'C:\\Users\\Public\\w.exe',context:'Unsigned process in user-writable path'},{type:'Scheduled task',value:'\\SysUpdateCheck',context:'Encoded PowerShell persistence'},{type:'User account',value:'svc_backup',context:'Attacker-created admin'},{type:'Domain',value:'akiral2iz6a7qgd3ayp3l6yub7xx2uep76idk3u2kollpj5z3z636bad.onion',context:'Ransom note negotiation portal'},{type:'Registry',value:'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater',context:'C:\\Users\\Public\\w.exe --silent'}],
+    timeline:[
+      {time:t(29.8), source:'Security 4625', event:'Failed-logon burst begins from 185.220.101.47 (1,298 attempts)', severity:'High'},
+      {time:t(29.1), source:'Security 4624', event:'SUCCESSFUL logon reception from brute-force source 185.220.101.47 (RDP)', severity:'Critical'},
+      {time:t(29.0), source:'Software', event:'Installed: Advanced IP Scanner 2.5', severity:'Low'},
+      {time:t(28.9), source:'File', event:'Unsigned executable created: C:\\Windows\\Temp\\netscan.exe', severity:'Medium'},
+      {time:t(28.7), source:'Security 4720', event:'User account created: svc_backup by reception', severity:'High'},
+      {time:t(28.69), source:'Security 4732', event:'Member added to Administrators by reception', severity:'High'},
+      {time:t(28.5), source:'File', event:'Unsigned executable created: C:\\Users\\Public\\AnyDesk.exe', severity:'Medium'},
+      {time:t(28.3), source:'PowerShell 4104', event:'Suspicious script block: Set-MpPreference -DisableRealtimeMonitoring $true; Add-MpPreference -ExclusionPath C:\\Users\\Public', severity:'High'},
+      {time:t(28.2), source:'Scheduled Task', event:'Task created: \\SysUpdateCheck', severity:'Medium'},
+      {time:t(28.0), source:'Security 4688', event:'Shadow copy / backup deletion: vssadmin.exe delete shadows /all /quiet', severity:'Critical'},
+      {time:t(27.9), source:'File', event:'First ransomware indicator: C:\\Users\\reception\\Desktop\\README_RESTORE_FILES.txt', severity:'Critical'},
+      {time:t(27.6), source:'Event 1102', event:'Security log was CLEARED', severity:'Critical'}
+    ]};
+  const bk = JSON.parse(JSON.stringify(fd));
+  Object.assign(bk.host, {hostname:'BACKOFFICE-02', ipAddresses:'192.168.10.34', serial:'4MN8R21', loggedOnUser:'BACKOFFICE-02\\billing'});
+  bk.risk = {score:18, level:'Medium', counts:{Critical:0, High:1, Medium:1, Low:1, Info:0}};
+  bk.summary = {text:'No critical indicators on BACKOFFICE-02. One high finding: inbound SMB sessions from FRONTDESK-01 during the attack window.', recommendations:['Reset passwords for accounts used on this host and review sign-ins for those accounts elsewhere; enforce MFA.']};
+  bk.stats = {processes:142, connections:38, services:233, tasks:4, failedLogons:12, autoruns:7};
+  bk.findings = [{id:'F-001', severity:'High', category:'Lateral Movement', title:'Network logon from FRONTDESK-01 using svc_backup', detail:'Type 3 logon by attacker-created account during the attack window. No encryption observed.', mitre:'T1021.002', evidence:'svc_backup @ 192.168.10.21'},{id:'F-002', severity:'Medium', category:'Defense Evasion', title:'Windows Firewall Private profile disabled', detail:'Host firewall is off for this profile.', mitre:'T1562.004', evidence:''},{id:'F-003', severity:'Low', category:'Accounts', title:'4 members in local Administrators', detail:'Review that every administrator is expected.', mitre:'T1078', evidence:''}];
+  bk.iocs = []; bk.timeline = [{time:t(28.4), source:'Security 4624', event:'Network logon svc_backup from 192.168.10.21', severity:'High'}];
+  bk.case.finishedUtc = t(26);
+  fd.panels = {
+    logonSummary:[{source:'185.220.101.47', failed:1298, users:'administrator, admin, reception, user, scanner'},{source:'45.142.212.61', failed:22, users:'administrator, backup'}],
+    remoteLogons:[{time:t(29.1), user:'reception', source:'185.220.101.47', type:'10'}],
+    processSummary:[{name:'w.exe', pid:6612, parent:'cmd.exe', path:'C:\\Users\\Public\\w.exe', signature:'NotSigned', user:'FRONTDESK-01\\reception'},{name:'AnyDesk.exe', pid:7040, parent:'explorer.exe', path:'C:\\Users\\Public\\AnyDesk.exe', signature:'NotSigned', user:'FRONTDESK-01\\reception'},{name:'netscan.exe', pid:5128, parent:'powershell.exe', path:'C:\\Windows\\Temp\\netscan.exe', signature:'NotSigned', user:'FRONTDESK-01\\reception'}],
+    admins:['Administrator','reception','svc_backup'], accountsTotal:5, accountsEnabled:4 };
+  bk.panels = {
+    logonSummary:[{source:'192.168.10.21', failed:0, users:''}],
+    remoteLogons:[{time:t(28.4), user:'svc_backup', source:'192.168.10.21', type:'3'}],
+    processSummary:[], admins:['Administrator','billing','IT-admin','svc_backup'], accountsTotal:4, accountsEnabled:3 };
+  importTriage(fd); importTriage(bk);
+  // a third host that was cleaned and re-scanned, to show the before/after trend
+  const rhid = uid();
+  S.hosts.push({hid:rhid, host:{hostname:'RECEPTION-02', os:'Microsoft Windows 11 Pro', osBuild:'22631', manufacturer:'HP', model:'ProDesk 400', serial:'5CD138XQ', ipAddresses:'192.168.10.40', domain:'WORKGROUP', partOfDomain:false, loggedOnUser:'RECEPTION-02\\front'},
+    risk:{score:6, level:'Low', counts:{Critical:0,High:0,Medium:0,Low:2,Info:0}},
+    summary:{text:'Re-imaged from known-good media and rescanned. Only minor hardening items remain; no attacker activity found.', recommendations:['Enable LSA protection (RunAsPPL).']},
+    stats:{processes:131, connections:29, services:228, tasks:3, failedLogons:0, autoruns:5}, tool:{name:'IR Triage Collector', version:'1.0.3'},
+    collected:t(3), collectCase:{caseId:S.case.id, client:S.case.client, analyst:BRAND.name}, containment:'Re-imaged',
+    history:[{at:t(29.5), score:88, level:'Critical', counts:{Critical:2,High:4,Medium:2,Low:1}, findings:9}]});
+  S.findings.push({uid:uid(), id:'F-001', hostId:rhid, hostName:'RECEPTION-02', severity:'Low', category:'Credential Access', mitre:'T1003.001', title:'LSASS is not running as a protected process', detail:'Enable LSA protection (RunAsPPL).', evidence:'', status:'Open', note:''});
+  S.findings.push({uid:uid(), id:'F-002', hostId:rhid, hostName:'RECEPTION-02', severity:'Low', category:'Accounts', mitre:'T1078', title:'3 members in local Administrators', detail:'Review that every administrator is expected.', evidence:'', status:'Open', note:''});
+  S.hosts[0].containment = 'Isolated';
+  S.evidence[0].hash = 'C1E4B7F0A39D2E86B5C0F71A4D9E3B26C8F50A17E94D3B62F0C81A5E7D29B4F3';
+  S.evidence[0].custody.push({time:t(20), from:BRAND.name, to:'Encrypted evidence drive #2', purpose:'Secure storage / legal hold'});
+  S.evidence.push({uid:uid(), eid:'EV-003', desc:'Memory image FRONTDESK-01 (winpmem, 16 GB)', source:'FRONTDESK-01', hash:'8B21F0C4D7A93E56B1C08F4A2E7D3961C5B0F84A1E29D7C63B50F18A4E2D97C1', location:'Encrypted evidence drive #2', collectedBy:BRAND.name, collectedAt:t(26.5), custody:[]});
+  S.findings.find(f=>f.title.startsWith('Ransomware')).status = 'Confirmed';
+  S.findings.find(f=>f.title.startsWith('Successful logon')).status = 'Confirmed';
+  S.findings.find(f=>f.title.includes('scheduled task')).status = 'Investigating';
+  S.iocs.forEach((i,n) => { if(n<2) i.status='Blocked'; });
+  S.timeline.push({uid:uid(), time:t(30), host:'FRONTDESK-01', source:'Client report', event:'Reception reports files renamed with .akira and a ransom note on desktop', severity:'High', manual:true});
+  S.timeline.push({uid:uid(), time:t(26.8), host:'FRONTDESK-01', source:'Response', event:'FRONTDESK-01 isolated (network cable pulled, Wi-Fi disabled) — left powered on', severity:'Info', manual:true});
+  S.timeline.push({uid:uid(), time:t(24), host:'Firewall', source:'Firewall', event:'Blocked 185.220.101.47 and 45.142.212.61; closed WAN port-forward 3389 → FRONTDESK-01', severity:'Info', manual:true});
+  S.timeline.push({uid:uid(), time:t(22), host:'Backups', source:'Backup', event:'Offsite cloud backup verified clean — last good snapshot 2 days before incident', severity:'Info', manual:true});
+  S.notes = [];
+  [['prep',0],['prep',1],['prep',2],['prep',3],['detect',0],['detect',1],['detect',2],['detect',3],['detect',4],['detect',5],['detect',6],['contain',0],['contain',1],['contain',2],['contain',3]].forEach(([p,i],n) => S.checks[p+':'+i] = {at:t(30-n*0.4), by:BRAND.name});
+  S.phase = 'contain';
+  S.notes.push({uid:uid(), time:t(29.9), author:BRAND.name, text:'Call from office manager: ransom note on front-desk PC. Instructed staff not to power off; disconnect network cable.'});
+  S.notes.push({uid:uid(), time:t(25), author:BRAND.name, text:'Insurance carrier notified; breach coach assigned. Patient data (PHI) potentially affected — HIPAA risk assessment required.'});
+  S.notes.push({uid:uid(), time:t(21), author:BRAND.name, text:'Root cause: RDP exposed to internet via port-forward, weak password on reception account, no MFA.'});
+  S.notes.reverse();
+  S.case.summary = `On ${new Date(now-30*H).toLocaleDateString([], {month:'long', day:'numeric'})}, Lakeside Family Dental reported encrypted files and a ransom note on the front-desk workstation. ${BRAND.name} determined that an attacker brute-forced an internet-exposed Remote Desktop service, logged in with the reception account, created a hidden administrator, disabled antivirus, deleted shadow copies and deployed Akira-family ransomware.\n\nThe affected workstation was isolated within three hours of the report. A second workstation (BACKOFFICE-02) was accessed but not encrypted. Clean offsite backups were confirmed. The attacker's IP addresses are blocked and the exposed RDP port has been closed.`;
+  return S;
+}
+
+/* ---------------- boot ---------------- */
+if(!load()){ S = demoCase(); save(); }
+render();
+</script>
+</body>
+</html>

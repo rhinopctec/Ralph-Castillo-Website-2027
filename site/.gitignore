@@ -1,0 +1,10 @@
+# Live settings: contains passwords, never commit
+config.php
+.env
+
+# Database, logs and sessions created on the server
+app/data/*
+!app/data/.gitkeep
+!app/data/.htaccess
+*.log
+*.sql

@@ -1,0 +1,7 @@
+# Live settings, databases and logs: never commit
+config.php
+.env
+*.sqlite*
+*.log
+*.sql
+*.rar
