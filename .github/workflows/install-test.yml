@@ -26,7 +26,8 @@ jobs:
           code(){ curl "${C[@]}" -o out.html -w '%{http_code}' "$@"; fix; }
           want(){ [ "$2" = "$3" ] && echo "ok   $1" || { echo "FAIL $1: $2, wanted $3"; exit 1; }; }
           tok(){ grep -o 'name="_csrf" value="[^"]*"' out.html | head -1 | sed 's/.*value="//;s/"//'; }
-          for p in / /contact.php /support.php /remote-support.php /privacy.php /helpdesk/ /helpdesk/status.php "/helpdesk/?lang=es" /admin/ /style.css /img/arms-lg.webp /Ralph_Castillo_Resume.pdf; do want "$p" "$(code "$U$p")" 200; done
+          for p in / /contact.php /support.php /remote-support.php /privacy.php /helpdesk/ /helpdesk/status.php "/helpdesk/?lang=es" /style.css /img/arms-lg.webp /Ralph_Castillo_Resume.pdf; do want "$p" "$(code "$U$p")" 200; done
+          want "admin goes to setup first" "$(code $U/admin/)" 303
           want "missing page" "$(code $U/nope)" 404
           want "http goes to https" "$(curl -s -o /dev/null -w '%{http_code}' $U/)" 301
           want "index.html goes to /" "$(code $U/index.html)" 301
