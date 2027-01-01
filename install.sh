@@ -63,9 +63,10 @@ YML
   docker compose up -d --force-recreate || die "Could not start. If port $port is in use, run the command again with PORT=another number."
 
   echo "Checking..."
-  local ok=0 i
+  local ok=0 i page
   for i in $(seq 1 20); do
-    if curl -fs -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$port/helpdesk/" 2>/dev/null | grep -q 'Ralph Castillo'; then ok=1; break; fi
+    page="$(curl -fs -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$port/helpdesk/" 2>/dev/null || true)"
+    case "$page" in *"Ralph Castillo"*) ok=1; break ;; esac
     sleep 1
   done
   [ $ok = 1 ] || { docker logs --tail 30 "$name"; die "The website did not answer. See the log above."; }
